@@ -13,7 +13,6 @@
   const gameScreen = document.getElementById("game-screen");
   const combatScreen = document.getElementById("combat-screen");
   const settingsScreen = document.getElementById("settings-screen");
-  const startButton = document.getElementById("start-button");
   const menuOptions = [...document.querySelectorAll(".menu-option")];
   const heroOptions = document.getElementById("hero-options");
   const heroPlayerLabel = document.getElementById("hero-player-label");
@@ -24,6 +23,7 @@
   const actorName = document.getElementById("actor-name");
   const actorPower = document.getElementById("actor-power");
   const actorPerma = document.getElementById("actor-perma");
+  const actorGold = document.getElementById("actor-gold");
   const actorSpeed = document.getElementById("actor-speed");
   const actorMessage = document.getElementById("actor-message");
   const turnName = document.getElementById("turn-name");
@@ -45,6 +45,10 @@
   const combatAttackerArt = document.getElementById("combat-attacker-art");
   const combatDefenderArt = document.getElementById("combat-defender-art");
   const toast = document.getElementById("toast");
+  const wheelModal = document.getElementById("wheel-modal");
+  const wheelDisc = document.getElementById("wheel-disc");
+  const wheelOutcome = document.getElementById("wheel-outcome");
+  const zoneTitle = document.getElementById("zone-title");
 
   let currentScreen = "title";
   let menuIndex = 0;
@@ -155,7 +159,7 @@
 
   function getTargetFor(actor) {
     if (!actor) return null;
-    const units = ENGINE.getActorsAtNode(state, actor.nodeId);
+    const units = ENGINE.getActorsAtNode(state, actor.nodeId, actor.board);
     if (actor.id === DATA.DEMON.id) {
       return units.find((unit) => unit.id !== DATA.DEMON.id && unit.alive) || null;
     }
@@ -170,12 +174,13 @@
       : [];
     const target = pendingAttack ? getTargetFor(active) : null;
     const actorsByNode = new Map();
-    DATA.BOARD.forEach((tile) => {
-      const actors = ENGINE.getActorsAtNode(state, tile.id);
+    const boardData = DATA.BOARDS[state.board] || DATA.BOARD;
+    boardData.forEach((tile) => {
+      const actors = ENGINE.getActorsAtNode(state, tile.id, state.board);
       actorsByNode.set(tile.id, actors);
     });
 
-    DATA.BOARD.forEach((tile, index) => {
+    boardData.forEach((tile, index) => {
       const element = document.createElement("button");
       element.type = "button";
       element.className = `forest-tile ${tile.kind}`;
@@ -193,10 +198,10 @@
       element.append(number, label);
 
       const actors = actorsByNode.get(tile.id) || [];
-      actors.forEach((actor) => {
+      actors.slice(0, 6).forEach((actor, actorIndex) => {
         const token = document.createElement("span");
         token.className =
-          `tile-token ${actor.id === DATA.DEMON.id ? "demon" : "hero"}`;
+          `tile-token slot-${actorIndex + 1} ${actor.id === DATA.DEMON.id ? "demon" : "hero"}`;
         token.textContent = actor.id === DATA.DEMON.id
           ? "D"
           : actor.name[0].toUpperCase();
@@ -217,6 +222,7 @@
         pendingMove = false;
         actorMessage.textContent = `${active.name} moved. You may attack once.`;
         renderGame();
+        if (nodeId === "r2c3") triggerWheel(active);
       } else {
         showToast("THAT TILE IS NOT REACHABLE.");
       }
@@ -240,6 +246,7 @@
     actorName.textContent = active.name;
     actorPower.textContent = active.power;
     actorPerma.textContent = active.permaPower;
+    actorGold.textContent = active.gold;
     actorSpeed.textContent = active.moveRemaining;
     turnName.textContent = active.name.toUpperCase();
     turnCount.textContent = `ROUND ${state.round}`;
@@ -273,6 +280,28 @@
   function renderGame() {
     renderBoard();
     renderActorPanel();
+    zoneTitle.textContent = state.board === "void"
+      ? "THE VOID"
+      : "PLEASURE DOME OF XEROS";
+  }
+
+  function triggerWheel(actor) {
+    wheelModal.hidden = false;
+    wheelOutcome.textContent = "THE BUTTON IS SPINNING...";
+    wheelDisc.classList.remove("spinning");
+    wheelDisc.style.setProperty("--spin-degrees", `${720 + Math.floor(Math.random() * 720)}deg`);
+    void wheelDisc.offsetWidth;
+    wheelDisc.classList.add("spinning");
+
+    setTimeout(() => {
+      const reward = ENGINE.spinWheel(state, actor.id);
+      wheelOutcome.textContent = reward ? `YOU GOT ${reward.label}!` : "THE BUTTON WAS QUIET.";
+      setTimeout(() => {
+        wheelModal.hidden = true;
+        wheelDisc.classList.remove("spinning");
+        renderGame();
+      }, 900);
+    }, 1250);
   }
 
   function openCombat(target) {
@@ -368,7 +397,7 @@
     renderGame();
   }
 
-  startButton.addEventListener("click", openMenu);
+  titleScreen.addEventListener("pointerdown", openMenu);
   document.addEventListener("keydown", (event) => {
     if (currentScreen === "title") {
       event.preventDefault();

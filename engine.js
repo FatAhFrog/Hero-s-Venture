@@ -7,6 +7,8 @@
       ...template,
       ...overrides,
       nodeId: overrides.nodeId || "home",
+      board: overrides.board || "pleasure",
+      gold: overrides.gold ?? 0,
       moveRemaining: template.speed,
       attacked: false,
       alive: true
@@ -30,6 +32,7 @@
       turnIndex: 0,
       heroes,
       demon,
+      board: "pleasure",
       log: ["The party entered the Pleasure Dome of Xeros."],
       gameOver: null
     };
@@ -54,28 +57,60 @@
     return state.heroes[id] || null;
   }
 
-  function getActorsAtNode(state, nodeId) {
+  function getActorsAtNode(state, nodeId, board = state.board) {
     return [
       ...Object.values(state.heroes),
       state.demon
-    ].filter((actor) => actor.alive && actor.nodeId === nodeId);
+    ].filter((actor) => actor.alive && actor.board === board && actor.nodeId === nodeId);
   }
 
   function getReachableNodes(state, actorId) {
     const actor = getActorById(state, actorId);
     if (!actor || actor.moveRemaining < 1) return [];
-    return DATA.neighbors[actor.nodeId] || [];
+    const neighborMap = actor.board === "void" ? DATA.voidNeighbors : DATA.neighbors;
+    return neighborMap[actor.nodeId] || [];
   }
 
   function moveActor(state, actorId, nodeId) {
     const actor = getActorById(state, actorId);
     if (!actor || !actor.alive) return false;
     if (actor.moveRemaining < 1) return false;
-    if (!(DATA.neighbors[actor.nodeId] || []).includes(nodeId)) return false;
+    const neighborMap = actor.board === "void" ? DATA.voidNeighbors : DATA.neighbors;
+    if (!(neighborMap[actor.nodeId] || []).includes(nodeId)) return false;
     actor.nodeId = nodeId;
     actor.moveRemaining = 0;
     state.log.unshift(`${actor.name} moved.`);
+    if (actor.board === "pleasure" && nodeId === "r4c2") {
+      enterVoid(state, actor);
+    }
     return true;
+  }
+
+  function enterVoid(state, enteringActor) {
+    state.board = "void";
+    [...Object.values(state.heroes), state.demon].forEach((actor) => {
+      if (!actor.alive) return;
+      actor.board = "void";
+      actor.nodeId = "void_r1c1";
+    });
+    state.log.unshift(`${enteringActor.name} entered the Void.`);
+  }
+
+  function spinWheel(state, actorId, random = Math.random) {
+    const actor = getActorById(state, actorId);
+    if (!actor || !actor.alive) return null;
+    const rewards = [
+      { type: "gold", amount: 2, label: "2 GOLD" },
+      { type: "gold", amount: 3, label: "3 GOLD" },
+      { type: "gold", amount: 4, label: "4 GOLD" },
+      { type: "power", amount: 1, label: "1 POWER" },
+      { type: "power", amount: 1, label: "1 POWER" },
+      { type: "permaPower", amount: 1, label: "1 PERMA POWER" }
+    ];
+    const reward = rewards[Math.min(rewards.length - 1, Math.floor(random() * rewards.length))];
+    actor[reward.type] += reward.amount;
+    state.log.unshift(`${actor.name} spun the Button and gained ${reward.label}.`);
+    return reward;
   }
 
   function markAttackUsed(state, actorId) {
@@ -168,6 +203,7 @@
     getActorsAtNode,
     getReachableNodes,
     moveActor,
+    spinWheel,
     markAttackUsed,
     createCombat,
     rollCombat,
