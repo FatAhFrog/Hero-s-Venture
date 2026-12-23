@@ -3,81 +3,176 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hero's Venture — Week 1 Prototype</title>
+  <title>Hero's Venture — Shape Prototype</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div>
-      <p class="eyebrow">WEEK 1 / PLAIN SHAPE PROTOTYPE</p>
-      <h1>HERO'S VENTURE</h1>
-    </div>
-    <div class="turn-strip">
-      <span>ROUND <strong id="round-value">1</strong></span>
-      <span>ACTIVE <strong id="active-value">—</strong></span>
-      <span id="queue-value" class="queue">QUEUE —</span>
-    </div>
-  </header>
+  <div class="page">
+    <header class="masthead">
+      <div class="mountains" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="title-scroll">
+        <span class="scroll-end left"></span>
+        <div>
+          <p>AN ORIGINAL TABLETOP ADVENTURE</p>
+          <h1>Hero's Venture</h1>
+          <small>BY GRANDPA D.</small>
+        </div>
+        <span class="scroll-end right"></span>
+      </div>
+      <div class="turns-card">
+        <p class="section-kicker">TURN TRACKER</p>
+        <div class="turn-grid">
+          <span>ROUND <strong id="round-value">1</strong></span>
+          <span>ACTIVE <strong id="active-value">—</strong></span>
+        </div>
+        <p id="queue-value" class="queue">QUEUE —</p>
+      </div>
+    </header>
 
-  <main class="layout">
-    <section class="board-panel">
-      <canvas id="board" width="900" height="600" aria-label="Game board"></canvas>
-      <div id="board-hint" class="board-hint">Choose an action.</div>
+    <section class="demon-banner" aria-labelledby="demon-title">
+      <div class="demon-copy">
+        <p class="section-kicker">THE INVADER</p>
+        <h2 id="demon-title">DEMON PLAYER</h2>
+        <dl>
+          <div><dt>POWER</dt><dd>300 <small>+10 / TURN</small></dd></div>
+          <div><dt>TURN UP</dt><dd>5</dd></div>
+          <div><dt>KILLS</dt><dd>0</dd></div>
+          <div><dt>TURN UP / TURN</dt><dd>5</dd></div>
+        </dl>
+      </div>
+      <div class="demon-figure" aria-hidden="true">
+        <span class="horn left"></span>
+        <span class="horn right"></span>
+        <span class="demon-head"><i></i><i></i></span>
+        <span class="demon-body"></span>
+        <span class="demon-flame"></span>
+      </div>
+      <p class="goal">GOAL: Reach the player base and <strong>defeat them.</strong></p>
     </section>
 
-    <aside class="side-panel">
-      <section class="inspector">
-        <div class="actor-heading">
+    <main class="layout">
+      <section class="board-panel">
+        <div class="panel-heading">
           <div>
-            <p class="eyebrow">ACTIVE ACTOR</p>
-            <h2 id="actor-name">—</h2>
+            <p class="section-kicker">THE JOURNEY</p>
+            <h2>THE BOARD</h2>
           </div>
-          <span id="actor-type" class="badge">—</span>
+          <span>HOME · WILD · VOID · CASINO · DEMON</span>
         </div>
-
-        <div class="resource-row">
-          <span id="resource-label">RESOURCE</span>
-          <strong id="resource-value">0 / 0</strong>
-        </div>
-        <div class="bar"><div id="resource-bar"></div></div>
-
-        <dl class="stats">
-          <div><dt>HP / POWER</dt><dd id="power-value">0</dd></div>
-          <div><dt>PURE DMG</dt><dd id="perma-value">0</dd></div>
-          <div><dt>POWER SCORE</dt><dd id="score-value">0</dd></div>
-          <div><dt>GOLD</dt><dd id="gold-value">0</dd></div>
-          <div><dt>NODE</dt><dd id="node-value">—</dd></div>
-        </dl>
-
-        <div id="doomsday-panel" class="doomsday">
-          <span id="doomsday-badge">VOID / SAFE</span>
-          <p>Buy at HOME, then trigger for a global self-sacrifice wipe.</p>
-        </div>
-
-        <div class="actions">
-          <button id="move-btn" type="button">MOVE</button>
-          <button id="attack-btn" type="button">ATTACK</button>
-          <button id="spin-btn" type="button">SPIN WHEEL</button>
-          <button id="summon-btn" type="button">SUMMON</button>
-          <select id="summon-select" aria-label="Monster template">
-            <option value="ECHO">ECHO / 1 MANA</option>
-            <option value="PULSE">PULSE / 2 MANA</option>
-            <option value="VEIL">VEIL / 3 MANA</option>
-          </select>
-          <button id="move-monster-btn" type="button">MOVE MONSTER</button>
-          <button id="buy-doomsday-btn" type="button">BUY / ARM VOID</button>
-          <button id="use-doomsday-btn" type="button">TRIGGER VOID</button>
-          <button id="end-turn-btn" class="primary" type="button">END TURN</button>
-          <button id="reset-btn" class="danger" type="button">RESET MATCH</button>
-        </div>
+        <canvas id="board" width="900" height="600" aria-label="Game board"></canvas>
+        <div id="board-hint" class="board-hint">Choose an action.</div>
       </section>
 
-      <section class="log-panel">
-        <h2>COMBAT / EVENT LOG</h2>
-        <ol id="event-log"></ol>
-      </section>
-    </aside>
-  </main>
+      <aside class="side-panel">
+        <section class="inspector">
+          <div class="actor-heading">
+            <div>
+              <p class="section-kicker">ACTIVE ACTOR</p>
+              <h2 id="actor-name">—</h2>
+            </div>
+            <span id="actor-type" class="badge">—</span>
+          </div>
+
+          <div class="resource-row">
+            <span id="resource-label">RESOURCE</span>
+            <strong id="resource-value">0 / 0</strong>
+          </div>
+          <div class="bar"><div id="resource-bar"></div></div>
+
+          <dl class="stats">
+            <div><dt>HP / POWER</dt><dd id="power-value">0</dd></div>
+            <div><dt>PURE DMG</dt><dd id="perma-value">0</dd></div>
+            <div><dt>POWER SCORE</dt><dd id="score-value">0</dd></div>
+            <div><dt>GOLD</dt><dd id="gold-value">0</dd></div>
+            <div><dt>NODE</dt><dd id="node-value">—</dd></div>
+          </dl>
+
+          <div id="doomsday-panel" class="doomsday">
+            <span id="doomsday-badge">VOID / SAFE</span>
+            <p>Buy at HOME, then trigger for a global self-sacrifice wipe.</p>
+          </div>
+
+          <div class="actions">
+            <button id="move-btn" type="button">MOVE</button>
+            <button id="attack-btn" type="button">ATTACK</button>
+            <button id="spin-btn" type="button">SPIN WHEEL</button>
+            <button id="summon-btn" type="button">SUMMON</button>
+            <select id="summon-select" aria-label="Monster template">
+              <option value="ECHO">ECHO / 1 MANA</option>
+              <option value="PULSE">PULSE / 2 MANA</option>
+              <option value="VEIL">VEIL / 3 MANA</option>
+            </select>
+            <button id="move-monster-btn" type="button">MOVE MONSTER</button>
+            <button id="buy-doomsday-btn" type="button">BUY / ARM VOID</button>
+            <button id="use-doomsday-btn" type="button">TRIGGER VOID</button>
+            <button id="end-turn-btn" class="primary" type="button">END TURN</button>
+            <button id="reset-btn" class="danger" type="button">RESET MATCH</button>
+          </div>
+        </section>
+
+        <section class="log-panel">
+          <h2>COMBAT / EVENT LOG</h2>
+          <ol id="event-log"></ol>
+        </section>
+      </aside>
+    </main>
+
+    <section class="roster" aria-labelledby="roster-title">
+      <div class="section-title">
+        <p class="section-kicker">CHOOSE YOUR PATH</p>
+        <h2 id="roster-title">CLASSIC CHARACTERS</h2>
+      </div>
+      <div class="character-grid">
+        <article class="character-card hero-alpha">
+          <div class="portrait" aria-hidden="true"><i></i><b></b></div>
+          <div>
+            <h3>SENTINEL MERCENARY</h3>
+            <p>+15 power in the forest.</p>
+            <dl><div><dt>POWER</dt><dd>10</dd></div><div><dt>GOLD</dt><dd>0</dd></div></dl>
+          </div>
+        </article>
+        <article class="character-card hero-beta">
+          <div class="portrait" aria-hidden="true"><i></i><b></b></div>
+          <div>
+            <h3>THE RIZZARD</h3>
+            <p>Teleport a monster once every 2 turns. +20 power in the casino.</p>
+            <dl><div><dt>POWER</dt><dd>10</dd></div><div><dt>GOLD</dt><dd>5</dd></div></dl>
+          </div>
+        </article>
+        <article class="character-card hero-gamma">
+          <div class="portrait" aria-hidden="true"><i></i><b></b></div>
+          <div>
+            <h3>THE IMPOSTER</h3>
+            <p>+10 power in the void.</p>
+            <dl><div><dt>POWER</dt><dd>10</dd></div><div><dt>GOLD</dt><dd>15</dd></div></dl>
+          </div>
+        </article>
+      </div>
+      <p class="roster-goal">GOAL: DEFEAT <strong>DEMON</strong></p>
+    </section>
+
+    <section class="upgrades" aria-labelledby="upgrade-title">
+      <div class="section-title">
+        <p class="section-kicker">SPEND GOLD · GROW STRONGER</p>
+        <h2 id="upgrade-title">PLAYER UPGRADES</h2>
+      </div>
+      <div class="upgrade-grid">
+        <article><span>COST 5</span><b>+1 MOVE SPACE</b><small>+5 PERMA POWER</small></article>
+        <article><span>COST 10</span><b>GET 1 TELEPORT / 10 TURNS</b><small>+10 PERMA POWER</small></article>
+        <article><span>COST 20</span><b>MOVE A MONSTER</b><small>X2 POWER · PERMANENT</small></article>
+        <article><span>COST 30</span><b>SWAP WITH ADJACENT MONSTER</b><small>+30 PERMA POWER</small></article>
+        <article><span>COST 50</span><b>GET A REVIVE</b><small>X5 POWER · PERMANENT</small></article>
+        <article><span>COST 100</span><b>MOVE 5 SPACES / TURN</b><small>ALL POWER IS PERMANENT</small></article>
+      </div>
+    </section>
+
+    <footer>
+      <span>HERO'S VENTURE</span>
+      <p>SHAPE-ONLY PROTOTYPE · NO EXTERNAL ART</p>
+    </footer>
+  </div>
 
   <script src="data.js"></script>
   <script src="engine.js"></script>

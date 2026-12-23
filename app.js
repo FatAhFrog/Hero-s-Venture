@@ -148,6 +148,60 @@
     ctx.restore();
   }
 
+  function drawBackdrop() {
+    const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    sky.addColorStop(0, "#2d3560");
+    sky.addColorStop(.32, "#7b4f65");
+    sky.addColorStop(.58, "#b85f50");
+    sky.addColorStop(.59, "#172130");
+    sky.addColorStop(1, "#090b10");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.save();
+    ctx.globalAlpha = .78;
+    ctx.fillStyle = "#222944";
+    ctx.beginPath();
+    ctx.moveTo(0, 285);
+    for (let x = 0; x <= canvas.width; x += 55) {
+      const peak = 245 + Math.sin(x * .026) * 28 + (x % 110 === 0 ? 38 : 0);
+      ctx.lineTo(x, peak);
+    }
+    ctx.lineTo(canvas.width, canvas.height);
+    ctx.lineTo(0, canvas.height);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.globalAlpha = .54;
+    ctx.fillStyle = "#101725";
+    ctx.beginPath();
+    ctx.moveTo(0, 342);
+    for (let x = 0; x <= canvas.width; x += 38) {
+      ctx.lineTo(x, 310 + Math.sin(x * .043) * 34);
+    }
+    ctx.lineTo(canvas.width, canvas.height);
+    ctx.lineTo(0, canvas.height);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.globalAlpha = .18;
+    ctx.fillStyle = "#ffb66d";
+    ctx.beginPath();
+    ctx.arc(740, 130, 53, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = "rgba(255,255,255,.66)";
+    ctx.font = "800 11px Arial";
+    ctx.textAlign = "left";
+    ctx.fillText("HOME", 82, 492);
+    ctx.fillText("THE WILD", 116, 235);
+    ctx.fillText("THE VOID", 620, 282);
+    ctx.fillText("DEMON SPAWN", 398, 55);
+    ctx.restore();
+  }
+
   function drawActor(unit, index, node) {
     const offset = (index - 0.5) * 24;
     const x = node.x + offset;
@@ -199,15 +253,12 @@
 
   function drawBoard() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const gradient = ctx.createRadialGradient(450, 300, 20, 450, 300, 520);
-    gradient.addColorStop(0, "#171c27");
-    gradient.addColorStop(1, "#08090d");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawBackdrop();
 
     ctx.save();
-    ctx.strokeStyle = "#2b3040";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(240, 210, 150, .34)";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([9, 7]);
     DATA.NODES.forEach((node) => {
       node.neighbors.forEach((neighborId) => {
         const neighbor = nodeMap.get(neighborId);
