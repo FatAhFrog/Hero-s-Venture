@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hero's Venture — Week 1 Prototype</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">WEEK 1 / PLAIN SHAPE PROTOTYPE</p>
+      <h1>HERO'S VENTURE</h1>
+    </div>
+    <div class="turn-strip">
+      <span>ROUND <strong id="round-value">1</strong></span>
+      <span>ACTIVE <strong id="active-value">—</strong></span>
+      <span id="queue-value" class="queue">QUEUE —</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="board-panel">
+      <canvas id="board" width="900" height="600" aria-label="Game board"></canvas>
+      <div id="board-hint" class="board-hint">Choose an action.</div>
+    </section>
+
+    <aside class="side-panel">
+      <section class="inspector">
+        <div class="actor-heading">
+          <div>
+            <p class="eyebrow">ACTIVE ACTOR</p>
+            <h2 id="actor-name">—</h2>
+          </div>
+          <span id="actor-type" class="badge">—</span>
+        </div>
+
+        <div class="resource-row">
+          <span id="resource-label">RESOURCE</span>
+          <strong id="resource-value">0 / 0</strong>
+        </div>
+        <div class="bar"><div id="resource-bar"></div></div>
+
+        <dl class="stats">
+          <div><dt>HP / POWER</dt><dd id="power-value">0</dd></div>
+          <div><dt>PURE DMG</dt><dd id="perma-value">0</dd></div>
+          <div><dt>POWER SCORE</dt><dd id="score-value">0</dd></div>
+          <div><dt>GOLD</dt><dd id="gold-value">0</dd></div>
+          <div><dt>NODE</dt><dd id="node-value">—</dd></div>
+        </dl>
+
+        <div id="doomsday-panel" class="doomsday">
+          <span id="doomsday-badge">VOID / SAFE</span>
+          <p>Buy at HOME, then trigger for a global self-sacrifice wipe.</p>
+        </div>
+
+        <div class="actions">
+          <button id="move-btn" type="button">MOVE</button>
+          <button id="attack-btn" type="button">ATTACK</button>
+          <button id="spin-btn" type="button">SPIN WHEEL</button>
+          <button id="summon-btn" type="button">SUMMON</button>
+          <select id="summon-select" aria-label="Monster template">
+            <option value="ECHO">ECHO / 1 MANA</option>
+            <option value="PULSE">PULSE / 2 MANA</option>
+            <option value="VEIL">VEIL / 3 MANA</option>
+          </select>
+          <button id="move-monster-btn" type="button">MOVE MONSTER</button>
+          <button id="buy-doomsday-btn" type="button">BUY / ARM VOID</button>
+          <button id="use-doomsday-btn" type="button">TRIGGER VOID</button>
+          <button id="end-turn-btn" class="primary" type="button">END TURN</button>
+          <button id="reset-btn" class="danger" type="button">RESET MATCH</button>
+        </div>
+      </section>
+
+      <section class="log-panel">
+        <h2>COMBAT / EVENT LOG</h2>
+        <ol id="event-log"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
