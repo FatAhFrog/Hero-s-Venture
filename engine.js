@@ -11,8 +11,15 @@
       gold: overrides.gold ?? 0,
       moveRemaining: template.speed,
       attacked: false,
-      alive: true
+      alive: true,
+      dormant: Boolean(template.dormant)
     };
+  }
+
+  function cloneMonster(template, overrides = {}) {
+    const actor = cloneActor(template, overrides);
+    actor.moveRemaining = actor.dormant ? 0 : actor.speed;
+    return actor;
   }
 
   function createInitialState(heroIds) {
@@ -25,13 +32,17 @@
       if (!template) throw new Error(`Unknown hero: ${id}`);
       heroes[id] = cloneActor(template, { nodeId: "r1c1" });
     });
-    const demon = cloneActor(DATA.DEMON, { nodeId: "r1c5" });
+    const demon = cloneActor(DATA.DEMON, {
+      nodeId: "casino_r1c5",
+      board: "casino"
+    });
     return {
       round: 1,
       turnQueue: [...heroIds, DATA.DEMON.id],
       turnIndex: 0,
       heroes,
       demon,
+      monsters: {},
       board: "pleasure",
       log: ["The party entered the Pleasure Dome of Xeros."],
       gameOver: null
@@ -43,7 +54,7 @@
       const id = state.turnQueue[index];
       const actor = id === DATA.DEMON.id
         ? state.demon
-        : state.heroes[id] || null;
+        : state.heroes[id] || state.monsters[id] || null;
       if (actor && actor.alive) {
         state.turnIndex = index;
         return actor;
@@ -54,46 +65,125 @@
 
   function getActorById(state, id) {
     if (id === DATA.DEMON.id) return state.demon;
-    return state.heroes[id] || null;
+    return state.heroes[id] || state.monsters[id] || null;
   }
 
   function getActorsAtNode(state, nodeId, board = state.board) {
     return [
       ...Object.values(state.heroes),
-      state.demon
+      state.demon,
+      ...Object.values(state.monsters)
     ].filter((actor) => actor.alive && actor.board === board && actor.nodeId === nodeId);
   }
 
   function getReachableNodes(state, actorId) {
     const actor = getActorById(state, actorId);
     if (!actor || actor.moveRemaining < 1) return [];
-    const neighborMap = actor.board === "void" ? DATA.voidNeighbors : DATA.neighbors;
+    const neighborMap = getNeighborMap(actor.board);
     return neighborMap[actor.nodeId] || [];
+  }
+
+  function getNeighborMap(board) {
+    if (board === "void") return DATA.voidNeighbors;
+    if (board === "casino") return DATA.casinoNeighbors;
+    return DATA.neighbors;
   }
 
   function moveActor(state, actorId, nodeId) {
     const actor = getActorById(state, actorId);
     if (!actor || !actor.alive) return false;
     if (actor.moveRemaining < 1) return false;
-    const neighborMap = actor.board === "void" ? DATA.voidNeighbors : DATA.neighbors;
+    const neighborMap = getNeighborMap(actor.board);
     if (!(neighborMap[actor.nodeId] || []).includes(nodeId)) return false;
     actor.nodeId = nodeId;
     actor.moveRemaining = 0;
     state.log.unshift(`${actor.name} moved.`);
+    if (state.heroes[actor.id]) {
+      wakeDormantMonsters(state, actor.board, nodeId);
+    }
     if (actor.board === "pleasure" && nodeId === "r4c2") {
       enterVoid(state, actor);
+    } else if (actor.board === "pleasure" && nodeId === "r2c3") {
+      enterCasino(state, actor);
+    } else if (actor.board === "void" && nodeId === "void_r3c4") {
+      enterCasino(state, actor);
+    } else if (actor.board === "casino" && nodeId === "casino_r1c1") {
+      exitCasino(state, actor);
     }
+    state.board = actor.board;
     return true;
   }
 
   function enterVoid(state, enteringActor) {
+    enteringActor.board = "void";
+    enteringActor.nodeId = "void_r2c5";
     state.board = "void";
-    [...Object.values(state.heroes), state.demon].forEach((actor) => {
-      if (!actor.alive) return;
-      actor.board = "void";
-      actor.nodeId = "void_r1c1";
-    });
+    wakeDormantMonsters(state, "void", enteringActor.nodeId);
     state.log.unshift(`${enteringActor.name} entered the Void.`);
+  }
+
+  function enterCasino(state, enteringActor) {
+    enteringActor.returnBoard = enteringActor.board;
+    enteringActor.returnNodeId = enteringActor.nodeId;
+    enteringActor.board = "casino";
+    enteringActor.nodeId = "casino_r3c3";
+    state.board = "casino";
+    wakeDormantMonsters(state, "casino", enteringActor.nodeId);
+    state.log.unshift(`${enteringActor.name} entered the Casino.`);
+  }
+
+  function exitCasino(state, exitingActor) {
+    const returnBoard = exitingActor.returnBoard || "pleasure";
+    const returnNodeId = exitingActor.returnNodeId || "r2c3";
+    exitingActor.board = returnBoard;
+    exitingActor.nodeId = returnNodeId;
+    delete exitingActor.returnBoard;
+    delete exitingActor.returnNodeId;
+    state.board = returnBoard;
+    state.log.unshift(`${exitingActor.name} left the Casino.`);
+  }
+
+  function findMonsterStart(board) {
+    const tiles = DATA.BOARDS[board];
+    return tiles ? tiles.find((tile) => tile.monsterStart) : null;
+  }
+
+  function summonMonster(state, monsterId, nodeId = null) {
+    const template = DATA.MONSTERS[monsterId];
+    if (!template || !state.demon.alive) return null;
+    const boardTiles = DATA.BOARDS[state.demon.board];
+    if (!boardTiles) return null;
+    const start = nodeId
+      ? boardTiles.find((tile) => tile.id === nodeId && tile.monsterStart)
+      : findMonsterStart(state.demon.board);
+    if (!start) return null;
+
+    const id = `MONSTER_${state.monsterCounter || 1}`;
+    state.monsterCounter = (state.monsterCounter || 1) + 1;
+    const monster = cloneMonster(template, {
+      id,
+      nodeId: start.id,
+      board: state.demon.board
+    });
+    state.monsters[id] = monster;
+    state.turnQueue.push(id);
+    state.log.unshift(`${state.demon.name} summoned ${monster.name}.`);
+    return monster;
+  }
+
+  function wakeDormantMonsters(state, board, nodeId) {
+    Object.values(state.monsters).forEach((monster) => {
+      if (
+        monster.alive &&
+        monster.dormant &&
+        monster.board === board &&
+        monster.nodeId === nodeId
+      ) {
+        monster.dormant = false;
+        monster.moveRemaining = monster.speed;
+        state.log.unshift(`${monster.name} awakened.`);
+      }
+    });
   }
 
   function spinWheel(state, actorId, random = Math.random) {
@@ -125,10 +215,24 @@
     const target = getActorById(state, targetId);
     if (!attacker || !target || attacker.nodeId !== target.nodeId) return null;
     if (attacker.id === target.id) return null;
-    if (attacker.id === DATA.DEMON.id && target.id !== DATA.DEMON.id) {
+    if (attacker.board !== target.board || attacker.nodeId !== target.nodeId) return null;
+    if (
+      attacker.id === DATA.DEMON.id &&
+      target.id !== DATA.DEMON.id &&
+      !target.id.startsWith("MONSTER_")
+    ) {
       // Demon may attack any hero.
-    } else if (target.id === DATA.DEMON.id) {
-      // A hero may attack the demon.
+    } else if (
+      attacker.id.startsWith("MONSTER_") &&
+      target.id !== DATA.DEMON.id &&
+      !target.id.startsWith("MONSTER_")
+    ) {
+      // A monster may attack a hero.
+    } else if (
+      state.heroes[attacker.id] &&
+      (target.id === DATA.DEMON.id || target.id.startsWith("MONSTER_"))
+    ) {
+      // A hero may attack the demon or a monster.
     } else {
       return null;
     }
@@ -193,6 +297,12 @@
       });
       state.demon.moveRemaining = state.demon.speed;
       state.demon.attacked = false;
+      Object.values(state.monsters).forEach((monster) => {
+        if (monster.alive) {
+          monster.moveRemaining = monster.dormant ? 0 : monster.speed;
+          monster.attacked = false;
+        }
+      });
     }
   }
 
@@ -203,6 +313,11 @@
     getActorsAtNode,
     getReachableNodes,
     moveActor,
+    enterVoid,
+    enterCasino,
+    exitCasino,
+    summonMonster,
+    wakeDormantMonsters,
     spinWheel,
     markAttackUsed,
     createCombat,

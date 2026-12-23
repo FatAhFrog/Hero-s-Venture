@@ -23,13 +23,13 @@
   const actorName = document.getElementById("actor-name");
   const actorPower = document.getElementById("actor-power");
   const actorPerma = document.getElementById("actor-perma");
-  const actorGold = document.getElementById("actor-gold");
   const actorSpeed = document.getElementById("actor-speed");
   const actorMessage = document.getElementById("actor-message");
   const turnName = document.getElementById("turn-name");
   const turnCount = document.getElementById("turn-count");
   const moveButton = document.getElementById("move-button");
   const attackButton = document.getElementById("attack-button");
+  const summonButton = document.getElementById("summon-button");
   const finishButton = document.getElementById("finish-button");
   const rollButton = document.getElementById("roll-button");
   const dice = document.getElementById("dice");
@@ -45,10 +45,6 @@
   const combatAttackerArt = document.getElementById("combat-attacker-art");
   const combatDefenderArt = document.getElementById("combat-defender-art");
   const toast = document.getElementById("toast");
-  const village = document.querySelector(".village");
-  const wheelModal = document.getElementById("wheel-modal");
-  const wheelDisc = document.getElementById("wheel-disc");
-  const wheelOutcome = document.getElementById("wheel-outcome");
   const zoneTitle = document.getElementById("zone-title");
 
   let currentScreen = "title";
@@ -161,26 +157,41 @@
   function getTargetFor(actor) {
     if (!actor) return null;
     const units = ENGINE.getActorsAtNode(state, actor.nodeId, actor.board);
-    if (actor.id === DATA.DEMON.id) {
-      return units.find((unit) => unit.id !== DATA.DEMON.id && unit.alive) || null;
+    if (actor.id === DATA.DEMON.id || actor.id.startsWith("MONSTER_")) {
+      return units.find((unit) =>
+        unit.alive &&
+        unit.id !== DATA.DEMON.id &&
+        !unit.id.startsWith("MONSTER_")
+      ) || null;
     }
-    return units.find((unit) => unit.id === DATA.DEMON.id && unit.alive) || null;
+    return units.find((unit) =>
+      unit.id === DATA.DEMON.id || unit.id.startsWith("MONSTER_")
+    ) || null;
   }
 
   function renderBoard() {
     board.replaceChildren();
     const active = getActiveActor();
+    if (!active) return;
+    const boardData = DATA.BOARDS[active.board];
+    state.board = active.board;
     const reachable = pendingMove && active
       ? ENGINE.getReachableNodes(state, active.id)
       : [];
     const target = pendingAttack ? getTargetFor(active) : null;
     const actorsByNode = new Map();
-    const boardData = DATA.BOARDS[state.board] || DATA.BOARD;
     boardData.forEach((tile) => {
-      const actors = ENGINE.getActorsAtNode(state, tile.id, state.board);
+      const actors = ENGINE.getActorsAtNode(state, tile.id, active.board);
       actorsByNode.set(tile.id, actors);
     });
 
+    board.style.gridTemplateRows = `repeat(${Math.max(...boardData.map((tile) => tile.row))}, 1fr)`;
+    board.setAttribute("aria-label", `${active.board} board`);
+    zoneTitle.textContent = active.board === "void"
+      ? "THE VOID"
+      : active.board === "casino"
+        ? "THE CASINO"
+        : "PLEASURE DOME OF XEROS";
     boardData.forEach((tile, index) => {
       const element = document.createElement("button");
       element.type = "button";
@@ -199,13 +210,15 @@
       element.append(number, label);
 
       const actors = actorsByNode.get(tile.id) || [];
-      actors.slice(0, 6).forEach((actor, actorIndex) => {
+      actors.forEach((actor) => {
         const token = document.createElement("span");
         token.className =
-          `tile-token slot-${actorIndex + 1} ${actor.id === DATA.DEMON.id ? "demon" : "hero"}`;
+          `tile-token ${actor.id === DATA.DEMON.id ? "demon" : actor.id.startsWith("MONSTER_") ? "monster" : "hero"}`;
         token.textContent = actor.id === DATA.DEMON.id
           ? "D"
-          : actor.name[0].toUpperCase();
+          : actor.id.startsWith("MONSTER_")
+            ? "M"
+            : actor.name[0].toUpperCase();
         token.title = actor.name;
         element.appendChild(token);
       });
@@ -223,7 +236,6 @@
         pendingMove = false;
         actorMessage.textContent = `${active.name} moved. You may attack once.`;
         renderGame();
-        if (nodeId === "r2c3") triggerWheel(active);
       } else {
         showToast("THAT TILE IS NOT REACHABLE.");
       }
@@ -243,20 +255,24 @@
     const active = getActiveActor();
     if (!active) return;
     actorPortrait.classList.toggle("demon", active.id === DATA.DEMON.id);
-    actorRole.textContent = active.id === DATA.DEMON.id ? "DEMON" : "HERO";
+    actorPortrait.classList.toggle("monster", active.id.startsWith("MONSTER_"));
+    actorRole.textContent =
+      active.id === DATA.DEMON.id ? "DEMON" :
+      active.id.startsWith("MONSTER_") ? "MONSTER" : "HERO";
     actorName.textContent = active.name;
     actorPower.textContent = active.power;
     actorPerma.textContent = active.permaPower;
-    actorGold.textContent = active.gold;
     actorSpeed.textContent = active.moveRemaining;
     turnName.textContent = active.name.toUpperCase();
     turnCount.textContent = `ROUND ${state.round}`;
 
     moveButton.disabled =
-      state.gameOver || active.moveRemaining < 1 || pendingMove;
+      state.gameOver || active.dormant || active.moveRemaining < 1 || pendingMove;
     attackButton.disabled =
-      state.gameOver || active.attacked || !getTargetFor(active);
+      state.gameOver || active.dormant || active.attacked || !getTargetFor(active);
     finishButton.disabled = Boolean(state.gameOver);
+    summonButton.hidden = active.id !== DATA.DEMON.id;
+    summonButton.disabled = Boolean(state.gameOver);
 
     if (state.gameOver) {
       actorMessage.textContent =
@@ -264,6 +280,8 @@
       moveButton.disabled = true;
       attackButton.disabled = true;
       finishButton.disabled = true;
+    } else if (active.dormant) {
+      actorMessage.textContent = "DORMANT · A player must step into this monster's tile.";
     } else if (pendingMove) {
       actorMessage.textContent = "Choose a highlighted adjacent tile.";
     } else if (pendingAttack) {
@@ -281,28 +299,6 @@
   function renderGame() {
     renderBoard();
     renderActorPanel();
-    zoneTitle.textContent = state.board === "void"
-      ? "THE VOID"
-      : "PLEASURE DOME OF XEROS";
-  }
-
-  function triggerWheel(actor) {
-    wheelModal.hidden = false;
-    wheelOutcome.textContent = "THE BUTTON IS SPINNING...";
-    wheelDisc.classList.remove("spinning");
-    wheelDisc.style.setProperty("--spin-degrees", `${720 + Math.floor(Math.random() * 720)}deg`);
-    void wheelDisc.offsetWidth;
-    wheelDisc.classList.add("spinning");
-
-    setTimeout(() => {
-      const reward = ENGINE.spinWheel(state, actor.id);
-      wheelOutcome.textContent = reward ? `YOU GOT ${reward.label}!` : "THE BUTTON WAS QUIET.";
-      setTimeout(() => {
-        wheelModal.hidden = true;
-        wheelDisc.classList.remove("spinning");
-        renderGame();
-      }, 900);
-    }, 1250);
   }
 
   function openCombat(target) {
@@ -324,9 +320,11 @@
     combatAttackerPower.textContent = attacker.power;
     combatDefenderPower.textContent = defender.power;
     combatAttackerRole.textContent =
-      attacker.id === DATA.DEMON.id ? "DEMON" : "HERO";
+      attacker.id === DATA.DEMON.id ? "DEMON" :
+      attacker.id.startsWith("MONSTER_") ? "MONSTER" : "HERO";
     combatDefenderRole.textContent =
-      defender.id === DATA.DEMON.id ? "DEMON" : "HERO";
+      defender.id === DATA.DEMON.id ? "DEMON" :
+      defender.id.startsWith("MONSTER_") ? "MONSTER" : "HERO";
     combatAttackerArt.classList.toggle("demon", attacker.id === DATA.DEMON.id);
     combatDefenderArt.classList.toggle("demon", defender.id === DATA.DEMON.id);
     combatPhase.textContent =
@@ -398,8 +396,6 @@
     renderGame();
   }
 
-  titleScreen.addEventListener("pointerdown", openMenu);
-  setInterval(() => village.classList.toggle("lights-off"), 45000);
   document.addEventListener("keydown", (event) => {
     if (currentScreen === "title") {
       event.preventDefault();
@@ -451,6 +447,15 @@
   });
 
   finishButton.addEventListener("click", finishTurn);
+  summonButton.addEventListener("click", () => {
+    const monster = ENGINE.summonMonster(state, "goblin");
+    if (!monster) {
+      showToast("NO MONSTER START TILE IS AVAILABLE.");
+      return;
+    }
+    showToast(`${monster.name.toUpperCase()} SUMMONED.`);
+    renderGame();
+  });
   rollButton.addEventListener("click", rollDice);
 
   showScreen("title");
