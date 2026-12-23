@@ -10,7 +10,52 @@
   <main id="app" aria-live="polite">
     <section id="title-screen" class="screen title-screen active" tabindex="-1">
       <div class="sunset scene" aria-hidden="true">
-        <img class="title-image" src="My_Mountain.png" alt="">
+        <svg class="title-vector" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="title-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7786a0"/>
+              <stop offset=".38" stop-color="#cf9687"/>
+              <stop offset=".68" stop-color="#ee9a63"/>
+              <stop offset="1" stop-color="#5a4141"/>
+            </linearGradient>
+            <radialGradient id="title-sun" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#fff5b8"/>
+              <stop offset=".45" stop-color="#ffd579"/>
+              <stop offset="1" stop-color="#f47b42"/>
+            </radialGradient>
+            <linearGradient id="title-ground" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2d3938"/>
+              <stop offset="1" stop-color="#10191d"/>
+            </linearGradient>
+            <filter id="title-soft"><feGaussianBlur stdDeviation="12"/></filter>
+          </defs>
+          <rect width="1600" height="900" fill="url(#title-sky)"/>
+          <g fill="#f9d8bc" opacity=".46" filter="url(#title-soft)">
+            <path d="M0 124 C130 76 242 126 360 90 C450 62 566 92 640 122 C530 145 406 122 302 150 C184 182 94 146 0 172 Z"/>
+            <path d="M760 82 C875 38 998 87 1120 54 C1242 22 1435 70 1600 38 L1600 132 C1430 114 1300 150 1168 126 C995 94 872 148 760 112 Z"/>
+          </g>
+          <circle cx="1100" cy="330" r="120" fill="url(#title-sun)" opacity=".95"/>
+          <path d="M0 490 L90 460 L165 405 L250 468 L330 355 L430 455 L520 320 L645 465 L740 372 L835 465 L930 330 L1075 486 L1180 405 L1275 492 L1400 378 L1600 494 L1600 900 L0 900 Z" fill="#76605a" opacity=".66"/>
+          <path d="M0 542 L118 498 L220 420 L340 532 L465 404 L585 505 L704 386 L825 530 L965 418 L1100 533 L1234 442 L1370 548 L1490 458 L1600 534 L1600 900 L0 900 Z" fill="#505151" opacity=".82"/>
+          <path d="M0 620 L150 566 L300 590 L430 498 L545 570 L665 488 L800 590 L945 518 L1070 610 L1215 514 L1360 610 L1490 544 L1600 580 L1600 900 L0 900 Z" fill="#283b3b"/>
+          <path d="M0 680 L185 626 L350 680 L505 574 L650 674 L805 614 L960 700 L1125 574 L1285 674 L1450 604 L1600 654 L1600 900 L0 900 Z" fill="url(#title-ground)"/>
+          <g fill="#1a292a" opacity=".82">
+            <path d="M0 722 L72 688 L116 714 L170 646 L220 720 L278 674 L332 748 L0 838 Z"/>
+            <path d="M1220 735 L1280 662 L1340 720 L1405 634 L1475 710 L1535 646 L1600 714 L1600 900 L1160 900 Z"/>
+          </g>
+          <path d="M0 755 L250 684 L430 746 L620 664 L800 726 L1020 638 L1220 748 L1420 678 L1600 734 L1600 900 L0 900 Z" fill="#152225"/>
+          <path d="M1180 582 L1600 582 L1600 900 L1360 900 L1360 715 L1180 715 Z" fill="#2b3130"/>
+          <path d="M1180 582 L1600 582 L1600 634 L1180 634 Z" fill="#5b4438"/>
+          <path d="M1360 715 L1600 715 L1600 900 L1360 900 Z" fill="#11191c"/>
+          <g fill="#b96d3f" opacity=".6">
+            <path d="M55 675 L184 648 L184 661 L55 690 Z"/>
+            <path d="M128 690 L262 660 L262 674 L128 706 Z"/>
+          </g>
+          <g fill="#e38c4f" opacity=".7">
+            <path d="M60 690 L180 663 L180 670 L60 697 Z"/>
+            <path d="M145 706 L260 678 L260 686 L145 714 Z"/>
+          </g>
+        </svg>
       </div>
       <div class="title-lockup">
         <p class="studio">D.O.M.E. STUDIOS PRESENTS</p>
@@ -22,19 +67,93 @@
 
     <section id="menu-screen" class="screen menu-screen" aria-labelledby="menu-title">
       <div class="village scene" aria-hidden="true">
-        <div class="village-effects">
-          <span class="village-light light-a"></span>
-          <span class="village-light light-b"></span>
-          <span class="village-light light-c"></span>
-          <span class="village-light light-d"></span>
-          <span class="village-light light-e"></span>
-          <span class="village-light light-f"></span>
-          <span class="chimney-smoke smoke-a"></span>
-          <span class="chimney-smoke smoke-b"></span>
-          <span class="chimney-smoke smoke-c"></span>
-          <span class="chimney-smoke smoke-d"></span>
-          <div class="boat"><i></i></div>
-        </div>
+        <svg class="village-vector" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="village-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2d5367"/>
+              <stop offset=".55" stop-color="#d99a73"/>
+              <stop offset="1" stop-color="#f0c493"/>
+            </linearGradient>
+            <linearGradient id="village-sea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#587b85"/>
+              <stop offset=".45" stop-color="#315969"/>
+              <stop offset="1" stop-color="#163744"/>
+            </linearGradient>
+            <linearGradient id="village-land" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8d5a3e"/>
+              <stop offset="1" stop-color="#3a302b"/>
+            </linearGradient>
+            <filter id="village-cloud"><feGaussianBlur stdDeviation="16"/></filter>
+          </defs>
+          <rect width="1600" height="900" fill="url(#village-sky)"/>
+          <g fill="#ffe8c9" opacity=".72" filter="url(#village-cloud)">
+            <path d="M0 108 C190 52 320 136 490 96 C615 67 750 118 870 86 C1032 42 1220 98 1600 60 L1600 184 C1380 154 1195 192 1020 150 C835 106 660 174 475 142 C283 108 178 178 0 152 Z"/>
+            <path d="M980 172 C1120 128 1255 166 1360 136 C1460 108 1540 130 1600 116 L1600 212 C1455 196 1320 226 1165 202 C1080 190 1035 210 980 198 Z"/>
+          </g>
+          <path d="M0 405 C250 390 470 420 690 380 C900 340 1110 352 1600 278 L1600 900 L0 900 Z" fill="url(#village-sea)"/>
+          <path d="M0 438 C250 414 462 448 680 408 C900 364 1105 380 1600 316 L1600 364 C1130 420 890 404 670 450 C460 492 250 458 0 480 Z" fill="#b0ced2" opacity=".38"/>
+          <path d="M730 373 L820 262 L900 208 L958 266 L1040 190 L1110 245 L1190 172 L1280 238 L1360 208 L1435 268 L1600 238 L1600 480 L730 480 Z" fill="#625f60" opacity=".7"/>
+          <path d="M790 390 L850 315 L916 248 L971 307 L1046 226 L1115 282 L1198 214 L1280 275 L1374 242 L1438 304 L1600 278 L1600 480 L790 480 Z" fill="#8b7b70" opacity=".82"/>
+          <path d="M942 355 L1010 286 L1070 316 L1118 266 L1188 308 L1260 266 L1325 318 L1395 284 L1460 332 L1600 308 L1600 484 L942 484 Z" fill="#b88b68" opacity=".72"/>
+          <path d="M0 566 C140 532 270 530 405 572 C540 614 670 598 790 548 C910 498 1030 488 1160 510 C1290 534 1450 490 1600 454 L1600 900 L0 900 Z" fill="url(#village-land)"/>
+          <path d="M0 594 C142 554 285 558 414 604 C548 650 675 632 792 582 C918 530 1032 522 1160 544 C1295 568 1450 522 1600 488 L1600 650 C1430 682 1280 718 1140 684 C1002 650 902 678 790 718 C676 758 536 748 410 698 C276 644 138 684 0 718 Z" fill="#5b493b"/>
+          <path d="M0 706 C155 664 292 670 428 724 C564 778 706 758 824 704 C944 650 1055 644 1185 680 C1320 716 1452 672 1600 622 L1600 900 L0 900 Z" fill="#7e5a42"/>
+          <path d="M0 748 C160 706 310 716 445 766 C572 812 720 792 842 738 C956 688 1072 682 1200 718 C1328 754 1455 712 1600 664 L1600 900 L0 900 Z" fill="#a06c47"/>
+          <path d="M0 788 C166 744 316 760 452 808 C570 850 715 830 844 778 C960 730 1080 726 1208 758 C1338 790 1460 748 1600 706 L1600 900 L0 900 Z" fill="#5b4437"/>
+          <path d="M315 900 C370 760 460 660 610 618 C770 572 935 610 1090 650 C1240 688 1410 672 1600 610 L1600 900 Z" fill="#6f5a46"/>
+          <path d="M340 900 C390 770 475 680 615 646 C770 608 930 646 1080 682 C1238 720 1410 706 1600 648" fill="none" stroke="#d7bc99" stroke-width="40" opacity=".6"/>
+          <g class="village-houses" stroke="#4a372f" stroke-width="5">
+            <g transform="translate(910 560)">
+              <rect width="96" height="80" fill="#d7b58f"/>
+              <path d="M-12 0 L48-48 L108 0 Z" fill="#8f5037"/>
+              <rect x="18" y="28" width="24" height="30" fill="#6a3f30"/>
+              <rect class="village-light" x="60" y="22" width="20" height="24" rx="2"/>
+              <rect x="75" y="-42" width="14" height="34" fill="#5f4539"/>
+            </g>
+            <g transform="translate(1040 590)">
+              <rect width="108" height="88" fill="#d1b18a"/>
+              <path d="M-14 0 L54-52 L122 0 Z" fill="#934f35"/>
+              <rect x="18" y="32" width="26" height="34" fill="#68412f"/>
+              <rect class="village-light" x="69" y="25" width="22" height="26" rx="2"/>
+              <rect x="82" y="-46" width="16" height="38" fill="#604638"/>
+            </g>
+            <g transform="translate(1190 550)">
+              <rect width="86" height="72" fill="#dcb88b"/>
+              <path d="M-12 0 L43-44 L98 0 Z" fill="#98543a"/>
+              <rect x="16" y="26" width="22" height="28" fill="#6c4232"/>
+              <rect class="village-light" x="55" y="20" width="18" height="22" rx="2"/>
+              <rect x="66" y="-40" width="14" height="34" fill="#604638"/>
+            </g>
+            <g transform="translate(1290 606)">
+              <rect width="96" height="82" fill="#cda979"/>
+              <path d="M-14 0 L48-48 L110 0 Z" fill="#8d4d36"/>
+              <rect x="18" y="30" width="25" height="32" fill="#674130"/>
+              <rect class="village-light" x="62" y="23" width="20" height="24" rx="2"/>
+              <rect x="78" y="-42" width="14" height="34" fill="#604638"/>
+            </g>
+            <g transform="translate(1420 565)">
+              <rect width="84" height="74" fill="#ddb98f"/>
+              <path d="M-12 0 L42-44 L96 0 Z" fill="#96513a"/>
+              <rect x="16" y="28" width="22" height="28" fill="#68412f"/>
+              <rect class="village-light" x="54" y="21" width="18" height="22" rx="2"/>
+              <rect x="66" y="-38" width="14" height="32" fill="#604638"/>
+            </g>
+          </g>
+          <g class="chimney-smoke" fill="#ddd3c4" opacity=".38">
+            <circle cx="992" cy="512" r="13"/>
+            <circle cx="1012" cy="485" r="18"/>
+            <circle cx="1032" cy="450" r="24"/>
+            <circle cx="1128" cy="538" r="12"/>
+            <circle cx="1148" cy="510" r="17"/>
+            <circle cx="1168" cy="478" r="23"/>
+          </g>
+          <g class="boat" transform="translate(-160 690)">
+            <path d="M0 28 L98 28 L82 52 L18 52 Z" fill="#2b302f"/>
+            <path d="M50 28 L50-32" stroke="#3b332b" stroke-width="5"/>
+            <path d="M55-28 L93 14 L55 14 Z" fill="#dcc6a5"/>
+          </g>
+          <path d="M0 812 C250 760 460 795 650 750 C850 704 1000 755 1200 710 C1370 672 1480 694 1600 660 L1600 900 L0 900 Z" fill="#1a2929" opacity=".72"/>
+        </svg>
       </div>
       <header class="menu-title">
         <p>D.O.M.E. STUDIOS</p>
