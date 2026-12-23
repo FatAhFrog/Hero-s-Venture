@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hero's Venture — Game Concept</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0c10;
+      color: #e5e7eb;
+    }
+    h1, h2, h3, .display-font {
+      font-family: 'Cinzel', serif;
+    }
+    .card {
+      background: linear-gradient(145deg, #14161f 0%, #0f1118 100%);
+      border: 1px solid #262938;
+    }
+    .glow-crimson {
+      box-shadow: 0 0 40px rgba(220, 38, 38, 0.12);
+    }
+    .zone-badge {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-red-600/30 selection:text-red-200">
+
+  <!-- Hero Section -->
+  <header class="relative overflow-hidden border-b border-zinc-800/80 bg-gradient-to-b from-red-950/30 via-[#0b0c10] to-[#0b0c10]">
+    <div class="mx-auto max-w-5xl px-6 py-20 text-center md:py-28">
+      <p class="mb-4 inline-block rounded-full border border-red-500/30 bg-red-500/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-red-400">
+        1v7 Asymmetric RPG Board Game • Set in Bestia (Spectra)
+      </p>
+      <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
+        Hero's Venture
+      </h1>
+      <p class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-zinc-400">
+        One Demon marches on the camp. Up to seven Heroes scramble for gold, pure damage, and desperate doomsday plays before the breach swallows Spectra.
+        Born in a 7th-grade Google Slides doc—now rebuilt with hand-drawn art, uncapped scaling, and pure couch co-op chaos.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <span class="rounded-lg border border-zinc-700 bg-zinc-900/70 px-4 py-2 text-sm text-zinc-300">👥 1–8 Players (Local & Online)</span>
+        <span class="rounded-lg border border-zinc-700 bg-zinc-900/70 px-4 py-2 text-sm text-zinc-300">🎲 Classic Dice + Live Editions</span>
+        <span class="rounded-lg border border-zinc-700 bg-zinc-900/70 px-4 py-2 text-sm text-zinc-300">∞ No Stat Ceiling</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl space-y-16 px-6 py-16">
+
+    <!-- The Core Premise -->
+    <section class="grid gap-6 md:grid-cols-2">
+      <div class="card glow-crimson rounded-2xl p-8">
+        <h2 class="mb-3 text-2xl font-bold text-red-400">The Demon's Goal</h2>
+        <p class="leading-relaxed text-zinc-300">
+          Play as a catastrophic boss variant—or let a bot take the wheel. Armed with an ever-growing <strong class="text-white">Mana / TurnUp</strong> pool, the Demon has total freeform control on its turn: summon monsters across the map, move minions into ambushes, activate curses, and march straight for <strong class="text-white">Home Bastion</strong> to wipe out the party.
+        </p>
+      </div>
+      <div class="card rounded-2xl p-8">
+        <h2 class="mb-3 text-2xl font-bold text-sky-400">The Heroes' Goal</h2>
+        <p class="leading-relaxed text-zinc-300">
+          Heroes always act <strong class="text-white">before</strong> the Demon, in a completely randomized turn order every round. Manage your <strong class="text-white">Will</strong> (physical) or <strong class="text-white">Mana</strong> (mental), clear monsters for Gold and Perma-Power, gamble on the Wheel, and kill the Demon before it reaches camp.
+        </p>
+      </div>
+    </section>
+
+    <!-- Core Systems -->
+    <section>
+      <div class="mb-8 text-center">
+        <h2 class="text-3xl font-bold text-white">Signature Mechanics</h2>
+        <p class="mt-2 text-zinc-400">Built to stay wild, legible, and dangerously unbounded.</p>
+      </div>
+      <div class="grid gap-5 md:grid-cols-3">
+        <div class="card rounded-xl p-6">
+          <div class="mb-3 text-2xl">⚔️</div>
+          <h3 class="mb-2 text-lg font-bold text-white">Power vs. Perma-Power</h3>
+          <p class="text-sm leading-relaxed text-zinc-400">
+            <strong class="text-zinc-200">Power</strong> is your Health pool—it absorbs hits and can drop. <strong class="text-zinc-200">Perma-Power</strong> is your Pure Damage added to your dedicated player die. Both multiply into <strong class="text-zinc-200">PowerScore</strong> to benchmark threat and costs.
+          </p>
+        </div>
+        <div class="card rounded-xl p-6">
+          <div class="mb-3 text-2xl">🔥</div>
+          <h3 class="mb-2 text-lg font-bold text-white">Will & Mana Burn</h3>
+          <p class="text-sm leading-relaxed text-zinc-400">
+            Attacking burns Will or Mana to fuel your Perma-Power. Run dry mid-fight and your strike <strong class="text-amber-300">fizzles</strong>—slashing your intended pure damage by more than half and turning greed into instant disaster.
+          </p>
+        </div>
+        <div class="card rounded-xl p-6">
+          <div class="mb-3 text-2xl">☢️</div>
+          <h3 class="mb-2 text-lg font-bold text-white">Doomsday Deterrents</h3>
+          <p class="text-sm leading-relaxed text-zinc-400">
+            Last-resort items like <em>It Go Boom</em> and <em>Why Are We Here?</em> enable cinematic self-sacrifice plays. Just holding one forces the Demon to think twice before flooding the board with summons.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- The Three Starter Zones -->
+    <section>
+      <div class="mb-8 text-center">
+        <h2 class="text-3xl font-bold text-white">Starter Zones of Spectra</h2>
+        <p class="mt-2 text-zinc-400">Connected node-graph biomes with distinct rules, bonuses, and monsters.</p>
+      </div>
+      <div class="grid gap-5 md:grid-cols-3">
+        <div class="card rounded-xl border-t-4 border-t-emerald-500 p-6">
+          <span class="zone-badge font-bold text-emerald-400">Zone 01 • Safe Staging</span>
+          <h3 class="mt-1 text-xl font-bold text-white">Home Bastion</h3>
+          <p class="mt-2 text-sm text-zinc-400">
+            The Heroes' camp, shop, and final stand. If the Demon breaches this node and defeats the defenders, the expedition falls.
+          </p>
+        </div>
+        <div class="card rounded-xl border-t-4 border-t-amber-500 p-6">
+          <span class="zone-badge font-bold text-amber-400">Zone 02 • Mid-Lane Skirmish</span>
+          <h3 class="mt-1 text-xl font-bold text-white">Shattered Wilds</h3>
+          <p class="mt-2 text-sm text-zinc-400">
+            Broken monoliths and dense brush where forest bonuses trigger, ambushes lurk, and heroes grind early Power and Gold.
+          </p>
+        </div>
+        <div class="card rounded-xl border-t-4 border-t-purple-500 p-6">
+          <span class="zone-badge font-bold text-purple-400">Zone 03 • High-Risk Gamble</span>
+          <h3 class="mt-1 text-xl font-bold text-white">Gilded Rift</h3>
+          <p class="mt-2 text-sm text-zinc-400">
+            Home to Casino monsters and <strong class="text-white">The Wheel</strong>—a cursed roulette tile capable of huge jackpots, sudden ambushes, or instant death.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Starter Cast -->
+    <section>
+      <div class="mb-8 text-center">
+        <h2 class="text-3xl font-bold text-white">Starter Cast</h2>
+        <p class="mt-2 text-zinc-400">Inspired by the original Google Slides roster, redesigned for Spectra.</p>
+      </div>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="card rounded-xl border border-red-500/30 p-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-red-400">Demon Boss</p>
+          <h3 class="mt-1 text-lg font-bold text-white">Ashbound Sovereign</h3>
+          <p class="mt-2 text-sm text-zinc-400">Commands minions, scales Mana/TurnUp every round, and hunts down Home Bastion.</p>
+        </div>
+        <div class="card rounded-xl p-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-sky-400">Hero • Will</p>
+          <h3 class="mt-1 text-lg font-bold text-white">Sentinel Mercenary</h3>
+          <p class="mt-2 text-sm text-zinc-400">Frontline bruiser with bonus power in the Wilds and reliable physical pressure.</p>
+        </div>
+        <div class="card rounded-xl p-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Hero • Mana</p>
+          <h3 class="mt-1 text-lg font-bold text-white">The Imposter</h3>
+          <p class="mt-2 text-sm text-zinc-400">Formerly <em>Assassin Man</em>. A slippery flanker built for sabotage, voids, and surprise bursts.</p>
+        </div>
+        <div class="card rounded-xl p-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-fuchsia-400">Hero • Mana</p>
+          <h3 class="mt-1 text-lg font-bold text-white">The Ancient Eye</h3>
+          <p class="mt-2 text-sm text-zinc-400">Underdog executioner: if vastly weaker than a non-Demon foe, instantly kills it and doubles its own power.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Editions -->
+    <section class="card rounded-2xl p-8">
+      <h2 class="mb-6 text-center text-2xl font-bold text-white">Three Editions, One World</h2>
+      <div class="grid gap-6 md:grid-cols-3">
+        <div class="rounded-xl bg-zinc-900/70 p-5">
+          <h3 class="font-bold text-emerald-400">1. Classic (Current Target)</h3>
+          <p class="mt-2 text-sm text-zinc-400">
+            Fast tabletop board game with dedicated player dice, Will/Mana burn, Perma-Power pure damage, and uncapped numbers. Local couch co-op, bots, and online room codes.
+          </p>
+        </div>
+        <div class="rounded-xl bg-zinc-900/70 p-5">
+          <h3 class="font-bold text-amber-400">2. Live Edition</h3>
+          <p class="mt-2 text-sm text-zinc-400">
+            Swaps dice skirmishes for full turn-based RPG combat sub-battles powered by attacks, spells, and a dedicated Live talent tree.
+          </p>
+        </div>
+        <div class="rounded-xl bg-zinc-900/70 p-5">
+          <h3 class="font-bold text-purple-400">3. 3D Dungeon Crawler</h3>
+          <p class="mt-2 text-sm text-zinc-400">
+            A separate sister project bringing the world of Bestia and Spectra into a 3D co-op dungeon-crawling experience.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-zinc-800/80 py-10 text-center text-sm text-zinc-500">
+    <p>Hero's Venture • Original Concept from Google Slides • Reimagined in Bestia / Spectra</p>
+  </footer>
+
+</body>
+</html>
