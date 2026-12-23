@@ -109,7 +109,7 @@
       enterVoid(state, actor);
     } else if (state.heroes[actor.id] && actor.board === "void" && nodeId === "void_r3c4") {
       enterDungeon(state, actor);
-    } else if (state.heroes[actor.id] && actor.board === "dungeon" && nodeId === "dungeon_r1c1") {
+    } else if (actor.board === "dungeon" && nodeId === "dungeon_r1c1") {
       exitDungeon(state, actor);
     }
     if (
@@ -142,14 +142,23 @@
   }
 
   function exitDungeon(state, exitingActor) {
-    const returnBoard = exitingActor.returnBoard || "void";
-    const returnNodeId = exitingActor.returnNodeId || "void_r3c4";
+    const isDemon = exitingActor.id === DATA.DEMON.id;
+    const returnBoard = isDemon
+      ? "pleasure"
+      : exitingActor.returnBoard || "void";
+    const returnNodeId = isDemon
+      ? "r1c1"
+      : exitingActor.returnNodeId || "void_r3c4";
     exitingActor.board = returnBoard;
     exitingActor.nodeId = returnNodeId;
     delete exitingActor.returnBoard;
     delete exitingActor.returnNodeId;
     state.board = returnBoard;
-    state.log.unshift(`${exitingActor.name} left the Dungeons of Solitarx.`);
+    state.log.unshift(
+      isDemon
+        ? `${exitingActor.name} reached the player base.`
+        : `${exitingActor.name} left the Dungeons of Solitarx.`
+    );
   }
 
   function findMonsterStart(board) {

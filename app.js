@@ -503,6 +503,10 @@
     }
   });
 
+  document.addEventListener("click", () => {
+    if (currentScreen === "title") openMenu();
+  });
+
   menuOptions.forEach((option, index) => {
     option.addEventListener("mouseenter", () => {
       menuIndex = index;
