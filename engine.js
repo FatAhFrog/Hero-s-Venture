@@ -19,6 +19,12 @@
       { divisor: 1_000n, suffix: "K" }
     ];
     const unit = units.find((entry) => value >= entry.divisor);
+    if (value >= 1_000_000_000_000_000n) {
+      const digits = value.toString();
+      const exponent = digits.length - 1;
+      const mantissa = `${digits[0]}${digits.length > 1 ? `.${digits.slice(1, 3)}` : ""}`;
+      return `${negative ? "-" : ""}${mantissa}e${exponent}`;
+    }
     if (!unit) {
       return `${negative ? "-" : ""}${value.toString()}`;
     }
@@ -42,14 +48,28 @@
   }
 
   function rollDie(dieSpec, random = Math.random) {
+    return rollDieDetails(dieSpec, random).total;
+  }
+
+  function rollDieDetails(dieSpec, random = Math.random) {
     const sides = Math.max(1, Number(dieSpec.sides));
     const count = Math.max(1, Number(dieSpec.count));
     const bonus = Number(dieSpec.bonus || 0);
     let total = bonus;
+    const rolls = [];
     for (let i = 0; i < count; i += 1) {
-      total += Math.floor(random() * sides) + 1;
+      const roll = Math.floor(random() * sides) + 1;
+      rolls.push(roll);
+      total += roll;
     }
-    return total;
+    return { rolls, bonus, total };
+  }
+
+  function emit(state, type, payload = {}) {
+    if (!Array.isArray(state._presentationEvents)) {
+      state._presentationEvents = [];
+    }
+    state._presentationEvents.push({ type, ...payload });
   }
 
   function scaledBigInt(value, multiplier) {
@@ -167,10 +187,17 @@
   }
 
   function getActiveActor(state) {
-    const id = state.turnQueue[state.turnIndex];
-    if (!id) return null;
-    if (id === DATA.DEMON.id) return state.demon;
-    return state.heroes[id] || null;
+    for (let index = state.turnIndex; index < state.turnQueue.length; index += 1) {
+      const id = state.turnQueue[index];
+      const actor = id === DATA.DEMON.id
+        ? state.demon
+        : state.heroes[id] || null;
+      if (actor && actor.alive !== false) {
+        state.turnIndex = index;
+        return actor;
+      }
+    }
+    return null;
   }
 
   function getActorById(state, id) {
@@ -319,9 +346,24 @@
 
     const attackCost = isDemon(actor) ? 2 : 1;
     const burn = resolveBurn(actor, attackCost);
-    const dice = rollDie(actor.dieSpec, random);
+    const diceResult = rollDieDetails(actor.dieSpec, random);
+    const dice = diceResult.total;
     const pureDamage = scaledBigInt(actor.permaPower, burn.multiplier);
     const damage = BigInt(dice) + pureDamage;
+    emit(state, "DICE_ROLL", {
+      actorId: actor.id,
+      targetId: target.id,
+      rolls: diceResult.rolls,
+      bonus: diceResult.bonus,
+      total: dice,
+      pureDamage: pureDamage.toString()
+    });
+    if (burn.fizzled) {
+      emit(state, "BURN_FIZZLE", {
+        actorId: actor.id,
+        ratio: burn.multiplier
+      });
+    }
     let executed = false;
 
     if (
@@ -379,6 +421,11 @@
       return invalid(state, "Wheel is not at this node.");
     }
     const outcome = rollWeighted(DATA.WHEEL_OUTCOMES, random);
+    emit(state, "WHEEL_OUTCOME", {
+      actorId: actor.id,
+      outcomeId: outcome.id,
+      label: outcome.label
+    });
     if (outcome.id === "GOLD") {
       actor.gold += 8;
       addLog(state, `${actor.code} spun GOLD (+8).`);
@@ -424,6 +471,10 @@
     state.doomsday.armed = true;
     state.doomsday.ownerId = actor.id;
     state.doomsday.itemId = item.id;
+    emit(state, "DOOMSDAY_ARMED", {
+      actorId: actor.id,
+      zoneId: "home_1"
+    });
     addLog(state, `${actor.code} bought and armed VOID.`);
     return state;
   }
@@ -447,11 +498,14 @@
     });
     state.monsters = {};
     state.gameOver = "DEMON";
+    emit(state, "DOOMSDAY_TRIGGERED", {
+      actorId: actor.id
+    });
     addLog(state, "VOID triggered — all non-DEMON units erased.");
     return state;
   }
 
-  function step(state, action, random = Math.random) {
+  function executeStep(state, action, random = Math.random) {
     if (state.gameOver) return state;
     if (!action || !action.type) return invalid(state, "Missing action.");
     const actor = getActiveActor(state);
@@ -520,11 +574,20 @@
     return invalid(state, `Unknown action ${action.type}.`);
   }
 
+  function step(state, action, random = Math.random) {
+    state._presentationEvents = [];
+    const nextState = executeStep(state, action, random);
+    const events = state._presentationEvents.slice();
+    delete state._presentationEvents;
+    return { nextState, events };
+  }
+
   globalThis.HV_ENGINE = Object.freeze({
     computePowerScore,
     formatBig,
     resolveBurn,
     rollDie,
+    rollDieDetails,
     createInitialState,
     startRound,
     getActiveActor,

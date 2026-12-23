@@ -1,8 +1,10 @@
 (() => {
   const DATA = globalThis.HV_DATA;
   const ENGINE = globalThis.HV_ENGINE;
-  if (!DATA || !ENGINE) {
-    throw new Error("data.js and engine.js must load before app.js");
+  const ASSETS = globalThis.HV_ASSETS;
+  const BOTS = globalThis.HV_BOTS;
+  if (!DATA || !ENGINE || !ASSETS || !BOTS) {
+    throw new Error("data.js, assets.js, engine.js, and bots.js must load before app.js");
   }
 
   const canvas = document.getElementById("board");
@@ -12,6 +14,8 @@
   let state = ENGINE.createInitialState();
   let pendingAction = null;
   let selectedMonsterId = null;
+  let pendingAttackTargetId = null;
+  let eventTimer = null;
 
   const elements = {
     round: document.getElementById("round-value"),
@@ -39,6 +43,27 @@
     useDoomsday: document.getElementById("use-doomsday-btn"),
     endTurn: document.getElementById("end-turn-btn"),
     reset: document.getElementById("reset-btn")
+    ,
+    seatAlpha: document.getElementById("seat-alpha"),
+    seatBeta: document.getElementById("seat-beta"),
+    seatGamma: document.getElementById("seat-gamma"),
+    seatDemon: document.getElementById("seat-demon"),
+    confirmMove: document.getElementById("confirm-move"),
+    save: document.getElementById("save-btn"),
+    load: document.getElementById("load-btn"),
+    copyState: document.getElementById("copy-state-btn"),
+    pasteState: document.getElementById("paste-state-btn"),
+    eventBanner: document.getElementById("event-banner"),
+    combatModal: document.getElementById("combat-modal"),
+    combatTitle: document.getElementById("combat-title"),
+    combatAttacker: document.getElementById("combat-attacker"),
+    combatTarget: document.getElementById("combat-target"),
+    combatDie: document.getElementById("combat-die"),
+    combatPure: document.getElementById("combat-pure"),
+    combatResource: document.getElementById("combat-resource"),
+    combatFizzle: document.getElementById("combat-fizzle"),
+    combatAbility: document.getElementById("combat-ability"),
+    combatConfirm: document.getElementById("combat-confirm")
   };
 
   function setText(element, text) {
@@ -71,11 +96,46 @@
     return units.find((unit) => unit.id !== active.id) || null;
   }
 
-  function dispatch(action) {
-    ENGINE.step(state, action);
+  function eventText(event) {
+    if (event.type === "DICE_ROLL") {
+      return `DICE ${event.rolls.join(" + ")}${event.bonus ? ` + ${event.bonus}` : ""} = ${event.total} · PURE ${ENGINE.formatBig(event.pureDamage)}`;
+    }
+    if (event.type === "BURN_FIZZLE") return `BURN FIZZLE · ${Math.round(event.ratio * 100)}% POWER`;
+    if (event.type === "WHEEL_OUTCOME") return `THE WHEEL · ${event.label}`;
+    if (event.type === "DOOMSDAY_ARMED") return "VOID ARMED";
+    if (event.type === "DOOMSDAY_TRIGGERED") return "WHY ARE WE HERE? · GLOBAL WIPE";
+    return event.type;
+  }
+
+  function drainEvents(events) {
+    if (!events.length) return;
+    let index = 0;
+    const showNext = () => {
+      if (index >= events.length) {
+        eventTimer = null;
+        return;
+      }
+      elements.eventBanner.textContent = eventText(events[index]);
+      elements.eventBanner.classList.add("show");
+      index += 1;
+      eventTimer = setTimeout(() => {
+        elements.eventBanner.classList.remove("show");
+        eventTimer = setTimeout(showNext, 240);
+      }, 1050);
+    };
+    if (eventTimer) clearTimeout(eventTimer);
+    showNext();
+  }
+
+  function dispatch(action, random) {
+    const result = ENGINE.step(state, action, random);
+    state = result.nextState;
     pendingAction = null;
     selectedMonsterId = null;
+    pendingAttackTargetId = null;
+    drainEvents(result.events);
     render();
+    scheduleCpuTurn();
   }
 
   function setPending(action, hint) {
@@ -88,7 +148,63 @@
     state = ENGINE.createInitialState();
     pendingAction = null;
     selectedMonsterId = null;
+    pendingAttackTargetId = null;
     render();
+  }
+
+  function getSeat(actorId) {
+    const seat = actorId === "DEMON"
+      ? elements.seatDemon
+      : actorId === "ALPHA"
+        ? elements.seatAlpha
+        : actorId === "BETA"
+          ? elements.seatBeta
+          : elements.seatGamma;
+    return seat.value;
+  }
+
+  function scheduleCpuTurn() {
+    const active = ENGINE.getActiveActor(state);
+    if (!active || state.gameOver || getSeat(active.id) !== "CPU") return;
+    setTimeout(() => {
+      const current = ENGINE.getActiveActor(state);
+      if (!current || state.gameOver || getSeat(current.id) !== "CPU") return;
+      const actions = BOTS.legalActions(state, current.id);
+      dispatch(BOTS.chooseAction(state, current.id, actions));
+    }, 520);
+  }
+
+  function openCombatPreview(target) {
+    const actor = ENGINE.getActiveActor(state);
+    if (!actor || !target) return;
+    const resourceBefore = actor.resource;
+    const burn = ENGINE.resolveBurn(actor, 1);
+    actor.resource = resourceBefore;
+    const executeEligible =
+      actor.id === "GAMMA" &&
+      target.id !== DATA.DEMON.id &&
+      actor.power * 2n < target.power;
+
+    elements.combatTitle.textContent = `${actor.code} VS ${target.code}`;
+    elements.combatAttacker.textContent = actor.code;
+    elements.combatTarget.textContent = target.code;
+    elements.combatDie.textContent =
+      `${actor.dieSpec.count}D${actor.dieSpec.sides}${actor.dieSpec.bonus ? ` +${actor.dieSpec.bonus}` : ""}`;
+    elements.combatPure.textContent = ENGINE.formatBig(
+      actor.permaPower * BigInt(Math.floor(burn.multiplier * 1000)) / 1000n
+    );
+    elements.combatResource.textContent =
+      `${actor.resource} ${actor.resourceType} · ${burn.fizzled ? "STARVED" : "FULL"}`;
+    elements.combatFizzle.textContent = burn.fizzled
+      ? `${Math.round(burn.multiplier * 100)}%`
+      : "NO";
+    elements.combatAbility.textContent = executeEligible
+      ? "ANCIENT EYE EXECUTE WINDOW · target power is more than twice your power."
+      : actor.id === "GAMMA"
+        ? "ANCIENT EYE EXECUTE · disabled on the Demon."
+        : "No special combat hook.";
+    pendingAttackTargetId = target.id;
+    elements.combatModal.showModal();
   }
 
   function drawPolygon(x, y, radius, sides, rotation = 0) {
@@ -210,6 +326,17 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
+    const active = ENGINE.getActiveActor(state);
+    if (active && active.id === unit.id) {
+      ctx.save();
+      ctx.strokeStyle = "#f7d77b";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, y, 25, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     if (isDemon(unit)) {
       ctx.fillStyle = "#dc2626";
       ctx.strokeStyle = "#fecaca";
@@ -248,6 +375,15 @@
       ctx.font = "800 10px Arial";
       ctx.fillText(ENGINE.formatBig(unit.power), x, y + 29);
     }
+    const sprite = ASSETS.get(`${unit.spriteKey || "shape"}_${unit.alive === false ? "dead" : "idle"}`);
+    if (sprite) {
+      ctx.drawImage(sprite, x - 20, y - 20, 40, 40);
+    }
+    const powerRatio = Math.min(1, Number(unit.power) / 100);
+    ctx.fillStyle = "rgba(0,0,0,.72)";
+    ctx.fillRect(x - 21, y + 23, 42, 5);
+    ctx.fillStyle = powerRatio > .35 ? "#78bd55" : "#f05a34";
+    ctx.fillRect(x - 20, y + 24, 40 * powerRatio, 3);
     ctx.restore();
   }
 
@@ -329,7 +465,8 @@
 
     elements.active.textContent = active.code;
     elements.actorName.textContent = active.code;
-    elements.actorType.textContent = isDemon(active) ? "DEMON" : "HERO";
+    elements.actorType.textContent =
+      `${isDemon(active) ? "DEMON" : "HERO"} / ${getSeat(active.id)}`;
     elements.resourceLabel.textContent = active.resourceType;
     elements.resourceValue.textContent = `${active.resource} / ${active.resourceMax}`;
     elements.resourceBar.style.width = `${Math.min(100, active.resource / active.resourceMax * 100)}%`;
@@ -388,6 +525,20 @@
     renderLog();
   }
 
+  function serializeState(value) {
+    return JSON.stringify(value, (_, item) =>
+      typeof item === "bigint" ? { __bigint: item.toString() } : item
+    );
+  }
+
+  function hydrateState(text) {
+    return JSON.parse(text, (_, item) =>
+      item && typeof item === "object" && typeof item.__bigint === "string"
+        ? BigInt(item.__bigint)
+        : item
+    );
+  }
+
   canvas.addEventListener("click", (event) => {
     if (state.gameOver) return;
     const point = getCanvasPoint(event);
@@ -395,13 +546,19 @@
     if (!node) return;
 
     if (pendingAction === "move") {
+      if (
+        elements.confirmMove.checked &&
+        !globalThis.confirm(`Confirm move to ${node.id}?`)
+      ) {
+        return;
+      }
       dispatch({ type: "MOVE", nodeId: node.id });
       boardHint.textContent = "Choose an action.";
       return;
     }
     if (pendingAction === "attack") {
       const target = findActorAtNode(node.id);
-      if (target) dispatch({ type: "ATTACK", targetId: target.id });
+      if (target) openCombatPreview(target);
       return;
     }
     if (pendingAction === "summon") {
@@ -439,14 +596,55 @@
   elements.useDoomsday.addEventListener("click", () => dispatch({ type: "USE_DOOMSDAY" }));
   elements.endTurn.addEventListener("click", () => dispatch({ type: "END_TURN" }));
   elements.reset.addEventListener("click", resetMatch);
+  elements.combatConfirm.addEventListener("click", () => {
+    if (pendingAttackTargetId) {
+      dispatch({ type: "ATTACK", targetId: pendingAttackTargetId });
+    }
+  });
+
+  elements.save.addEventListener("click", () => {
+    localStorage.setItem("heroesVentureState", serializeState(state));
+    elements.eventBanner.textContent = "STATE SAVED LOCALLY";
+    elements.eventBanner.classList.add("show");
+    setTimeout(() => elements.eventBanner.classList.remove("show"), 1100);
+  });
+  elements.load.addEventListener("click", () => {
+    const saved = localStorage.getItem("heroesVentureState");
+    if (!saved) return;
+    state = hydrateState(saved);
+    pendingAction = null;
+    render();
+  });
+  elements.copyState.addEventListener("click", async () => {
+    const text = serializeState(state);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      globalThis.prompt("Copy debug state:", text);
+    }
+  });
+  elements.pasteState.addEventListener("click", () => {
+    const text = globalThis.prompt("Paste debug state:");
+    if (!text) return;
+    try {
+      state = hydrateState(text);
+      pendingAction = null;
+      render();
+    } catch {
+      globalThis.alert("Invalid debug state.");
+    }
+  });
 
   globalThis.HV = Object.freeze({
     get state() {
       return state;
     },
     step(action, random) {
-      ENGINE.step(state, action, random);
+      const result = ENGINE.step(state, action, random);
+      state = result.nextState;
+      drainEvents(result.events);
       render();
+      scheduleCpuTurn();
     },
     reset: resetMatch,
     createInitialState: ENGINE.createInitialState,

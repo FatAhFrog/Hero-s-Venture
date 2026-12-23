@@ -110,6 +110,22 @@
             <button id="end-turn-btn" class="primary" type="button">END TURN</button>
             <button id="reset-btn" class="danger" type="button">RESET MATCH</button>
           </div>
+
+          <div class="seat-controls">
+            <p class="section-kicker">COUCH CO-OP / CPU</p>
+            <label>ALPHA <select id="seat-alpha"><option>HUMAN</option><option>CPU</option></select></label>
+            <label>BETA <select id="seat-beta"><option>HUMAN</option><option>CPU</option></select></label>
+            <label>GAMMA <select id="seat-gamma"><option>HUMAN</option><option>CPU</option></select></label>
+            <label>DEMON <select id="seat-demon"><option>HUMAN</option><option>CPU</option></select></label>
+            <label class="check"><input id="confirm-move" type="checkbox"> Confirm move clicks</label>
+          </div>
+
+          <div class="snapshot-controls">
+            <button id="save-btn" type="button">SAVE LOCAL</button>
+            <button id="load-btn" type="button">LOAD LOCAL</button>
+            <button id="copy-state-btn" type="button">COPY DEBUG STATE</button>
+            <button id="paste-state-btn" type="button">PASTE DEBUG STATE</button>
+          </div>
         </section>
 
         <section class="log-panel">
@@ -174,8 +190,32 @@
     </footer>
   </div>
 
+  <div id="event-banner" class="event-banner" role="status" aria-live="polite"></div>
+
+  <dialog id="combat-modal" class="combat-modal">
+    <form method="dialog">
+      <p class="section-kicker">CLASSIC COMBAT PREVIEW</p>
+      <h2 id="combat-title">ATTACK</h2>
+      <div class="combat-preview">
+        <div><span>ATTACKER</span><strong id="combat-attacker">—</strong></div>
+        <div><span>TARGET</span><strong id="combat-target">—</strong></div>
+        <div><span>DIE</span><strong id="combat-die">—</strong></div>
+        <div><span>PURE DMG</span><strong id="combat-pure">—</strong></div>
+        <div><span>RESOURCE</span><strong id="combat-resource">—</strong></div>
+        <div><span>FIZZLE</span><strong id="combat-fizzle">NO</strong></div>
+      </div>
+      <p id="combat-ability" class="combat-ability">No special combat hook.</p>
+      <div class="modal-actions">
+        <button id="combat-cancel" value="cancel">CANCEL</button>
+        <button id="combat-confirm" class="primary" value="confirm">ROLL & ATTACK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="assets.js"></script>
   <script src="data.js"></script>
   <script src="engine.js"></script>
+  <script src="bots.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 (() => {
   const ZONES = {
-    home: { label: "HOME", color: "#2dd4bf", edge: "#99f6e4" },
-    wilds: { label: "WILD", color: "#d97706", edge: "#fbbf24" },
-    rift: { label: "RIFT", color: "#9333ea", edge: "#c084fc" },
-    demon: { label: "DEMON", color: "#dc2626", edge: "#f87171" }
+    home: { label: "HOME", color: "#2dd4bf", edge: "#99f6e4", spriteKey: "zone_home" },
+    wilds: { label: "WILD", color: "#d97706", edge: "#fbbf24", spriteKey: "zone_wilds" },
+    rift: { label: "RIFT", color: "#9333ea", edge: "#c084fc", spriteKey: "zone_rift" },
+    demon: { label: "DEMON", color: "#dc2626", edge: "#f87171", spriteKey: "zone_demon" }
   };
 
   const NODES = [
@@ -27,6 +27,8 @@
     ALPHA: {
       id: "ALPHA",
       code: "ALPHA",
+      spriteKey: "hero_sentinel",
+      portraitKey: "hero_sentinel_portrait",
       resourceType: "WILL",
       power: 28n,
       permaPower: 4n,
@@ -41,6 +43,8 @@
     BETA: {
       id: "BETA",
       code: "BETA",
+      spriteKey: "hero_rizzard",
+      portraitKey: "hero_rizzard_portrait",
       resourceType: "MANA",
       power: 22n,
       permaPower: 5n,
@@ -55,6 +59,8 @@
     GAMMA: {
       id: "GAMMA",
       code: "GAMMA",
+      spriteKey: "hero_imposter",
+      portraitKey: "hero_imposter_portrait",
       resourceType: "MANA",
       power: 16n,
       permaPower: 6n,
@@ -71,6 +77,8 @@
   const DEMON = {
     id: "DEMON",
     code: "DEMON",
+    spriteKey: "demon_ashbound",
+    portraitKey: "demon_ashbound_portrait",
     resourceType: "MANA",
     power: 90n,
     permaPower: 8n,
@@ -87,6 +95,8 @@
     ECHO: {
       typeId: "ECHO",
       code: "ECHO",
+      spriteKey: "monster_echo",
+      portraitKey: "monster_echo_portrait",
       power: 10n,
       permaPower: 2n,
       speed: 2,
@@ -98,6 +108,8 @@
     PULSE: {
       typeId: "PULSE",
       code: "PULSE",
+      spriteKey: "monster_pulse",
+      portraitKey: "monster_pulse_portrait",
       power: 14n,
       permaPower: 3n,
       speed: 3,
@@ -109,6 +121,8 @@
     VEIL: {
       typeId: "VEIL",
       code: "VEIL",
+      spriteKey: "monster_veil",
+      portraitKey: "monster_veil_portrait",
       power: 20n,
       permaPower: 4n,
       speed: 2,
@@ -134,6 +148,8 @@
     VOID: {
       id: "VOID",
       code: "VOID",
+      spriteKey: "item_void",
+      portraitKey: "item_void_portrait",
       goldCost: 20,
       resourceCost: 4,
       target: "GLOBAL"
