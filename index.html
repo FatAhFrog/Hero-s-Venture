@@ -3,219 +3,200 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hero's Venture — Shape Prototype</title>
+  <title>Hero's Venture — D.O.M.E. Studios</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="page">
-    <header class="masthead">
-      <div class="mountains" aria-hidden="true">
-        <i></i><i></i><i></i><i></i>
+  <main id="app" aria-live="polite">
+    <section id="title-screen" class="screen title-screen active" tabindex="-1">
+      <div class="sunset scene" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="mountains mountain-back"></div>
+        <div class="mountains mountain-front"></div>
       </div>
-      <div class="title-scroll">
-        <span class="scroll-end left"></span>
+      <div class="title-lockup">
+        <p class="studio">D.O.M.E. STUDIOS PRESENTS</p>
+        <h1>HERO'S<br><span>VENTURE</span></h1>
+        <p class="tagline">A CLASSIC ADVENTURE</p>
+      </div>
+      <button id="start-button" class="start-prompt" type="button">ANY BUTTON TO START</button>
+    </section>
+
+    <section id="menu-screen" class="screen menu-screen" aria-labelledby="menu-title">
+      <div class="village scene" aria-hidden="true">
+        <div class="sun fixed-sun"></div>
+        <div class="mountains mountain-back"></div>
+        <div class="mountains mountain-front"></div>
+        <div class="town">
+          <div class="house house-a"><i></i><b></b></div>
+          <div class="house house-b"><i></i><b></b></div>
+          <div class="house house-c"><i></i><b></b></div>
+          <div class="house house-d"><i></i><b></b></div>
+          <div class="house house-e"><i></i><b></b></div>
+        </div>
+      </div>
+      <header class="menu-title">
+        <p>D.O.M.E. STUDIOS</p>
+        <h1 id="menu-title">HERO'S VENTURE</h1>
+      </header>
+      <nav class="main-menu" aria-label="Main menu">
+        <button class="menu-option selected" data-action="play" type="button">
+          <span>01</span><strong>PLAY CLASSIC</strong>
+        </button>
+        <button class="menu-option" data-action="settings" type="button">
+          <span>02</span><strong>SETTINGS</strong>
+        </button>
+        <button class="menu-option" data-action="exit" type="button">
+          <span>03</span><strong>EXIT</strong>
+        </button>
+      </nav>
+      <p class="menu-hint">ENTER TO SELECT · ARROW KEYS TO NAVIGATE</p>
+    </section>
+
+    <section id="demon-screen" class="screen selection-screen demon-screen" aria-labelledby="demon-select-title">
+      <header class="selection-header">
+        <p>CHOOSE YOUR CHALLENGE</p>
+        <h2 id="demon-select-title">SELECT DEMON</h2>
+      </header>
+      <div class="demon-slots">
+        <button class="demon-card chosen" data-demon="dragon" type="button">
+          <div class="dragon-art" aria-hidden="true">
+            <span class="dragon-horn horn-left"></span>
+            <span class="dragon-horn horn-right"></span>
+            <span class="dragon-head"><i></i><i></i></span>
+            <span class="dragon-wing wing-left"></span>
+            <span class="dragon-wing wing-right"></span>
+          </div>
+          <strong>THE FIRST DEMON</strong>
+          <small>THE DRAGON</small>
+          <em>SELECT</em>
+        </button>
+        <div class="demon-card locked">
+          <span class="locked-mark">?</span>
+          <strong>COMING SOON</strong>
+          <small>LOCKED SLOT</small>
+        </div>
+        <div class="demon-card locked">
+          <span class="locked-mark">?</span>
+          <strong>COMING SOON</strong>
+          <small>LOCKED SLOT</small>
+        </div>
+      </div>
+      <button class="back-button" data-back="menu" type="button">BACK TO MENU</button>
+    </section>
+
+    <section id="hero-screen" class="screen selection-screen hero-screen" aria-labelledby="hero-select-title">
+      <header class="selection-header">
+        <p id="hero-player-label">PLAYER 1 · CHOOSE YOUR HERO</p>
+        <h2 id="hero-select-title">ASSEMBLE THE PARTY</h2>
+      </header>
+      <div id="hero-options" class="hero-options"></div>
+      <div id="party-status" class="party-status"></div>
+      <button class="back-button" data-back="demon" type="button">BACK</button>
+    </section>
+
+    <section id="game-screen" class="screen game-screen" aria-labelledby="zone-title">
+      <header class="game-header">
         <div>
-          <p>AN ORIGINAL TABLETOP ADVENTURE</p>
-          <h1>Hero's Venture</h1>
-          <small>BY GRANDPA D.</small>
+          <p>ZONE 1 · THE FOREST</p>
+          <h2 id="zone-title">PLEASURE DOME OF XEROS</h2>
         </div>
-        <span class="scroll-end right"></span>
-      </div>
-      <div class="turns-card">
-        <p class="section-kicker">TURN TRACKER</p>
-        <div class="turn-grid">
-          <span>ROUND <strong id="round-value">1</strong></span>
-          <span>ACTIVE <strong id="active-value">—</strong></span>
+        <div class="turn-readout">
+          <span>TURN</span>
+          <strong id="turn-name">—</strong>
+          <small id="turn-count">ROUND 1</small>
         </div>
-        <p id="queue-value" class="queue">QUEUE —</p>
+      </header>
+
+      <div class="game-layout">
+        <div id="board" class="forest-board" aria-label="Forest board"></div>
+        <aside class="actor-panel">
+          <div id="actor-portrait" class="actor-portrait"></div>
+          <p id="actor-role" class="actor-role">HERO</p>
+          <h3 id="actor-name">—</h3>
+          <div class="actor-stats">
+            <div><span>POWER</span><strong id="actor-power">—</strong></div>
+            <div><span>PERMA POWER</span><strong id="actor-perma">—</strong></div>
+            <div><span>SPEED</span><strong id="actor-speed">—</strong></div>
+          </div>
+          <p id="actor-message" class="actor-message">Choose an action.</p>
+          <div class="game-actions">
+            <button id="move-button" type="button">MOVE 1 TILE</button>
+            <button id="attack-button" type="button">ATTACK</button>
+            <button id="finish-button" class="primary" type="button">FINISH TURN</button>
+          </div>
+        </aside>
       </div>
-    </header>
-
-    <section class="demon-banner" aria-labelledby="demon-title">
-      <div class="demon-copy">
-        <p class="section-kicker">THE INVADER</p>
-        <h2 id="demon-title">DEMON PLAYER</h2>
-        <dl>
-          <div><dt>POWER</dt><dd>300 <small>+10 / TURN</small></dd></div>
-          <div><dt>TURN UP</dt><dd>5</dd></div>
-          <div><dt>KILLS</dt><dd>0</dd></div>
-          <div><dt>TURN UP / TURN</dt><dd>5</dd></div>
-        </dl>
-      </div>
-      <div class="demon-figure" aria-hidden="true">
-        <span class="horn left"></span>
-        <span class="horn right"></span>
-        <span class="demon-head"><i></i><i></i></span>
-        <span class="demon-body"></span>
-        <span class="demon-flame"></span>
-      </div>
-      <p class="goal">GOAL: Reach the player base and <strong>defeat them.</strong></p>
-    </section>
-
-    <main class="layout">
-      <section class="board-panel">
-        <div class="panel-heading">
-          <div>
-            <p class="section-kicker">THE JOURNEY</p>
-            <h2>THE BOARD</h2>
-          </div>
-          <span>HOME · WILD · VOID · CASINO · DEMON</span>
-        </div>
-        <canvas id="board" width="900" height="600" aria-label="Game board"></canvas>
-        <div id="board-hint" class="board-hint">Choose an action.</div>
-      </section>
-
-      <aside class="side-panel">
-        <section class="inspector">
-          <div class="actor-heading">
-            <div>
-              <p class="section-kicker">ACTIVE ACTOR</p>
-              <h2 id="actor-name">—</h2>
-            </div>
-            <span id="actor-type" class="badge">—</span>
-          </div>
-
-          <div class="resource-row">
-            <span id="resource-label">RESOURCE</span>
-            <strong id="resource-value">0 / 0</strong>
-          </div>
-          <div class="bar"><div id="resource-bar"></div></div>
-
-          <dl class="stats">
-            <div><dt>HP / POWER</dt><dd id="power-value">0</dd></div>
-            <div><dt>PURE DMG</dt><dd id="perma-value">0</dd></div>
-            <div><dt>POWER SCORE</dt><dd id="score-value">0</dd></div>
-            <div><dt>GOLD</dt><dd id="gold-value">0</dd></div>
-            <div><dt>NODE</dt><dd id="node-value">—</dd></div>
-          </dl>
-
-          <div id="doomsday-panel" class="doomsday">
-            <span id="doomsday-badge">VOID / SAFE</span>
-            <p>Buy at HOME, then trigger for a global self-sacrifice wipe.</p>
-          </div>
-
-          <div class="actions">
-            <button id="move-btn" type="button">MOVE</button>
-            <button id="attack-btn" type="button">ATTACK</button>
-            <button id="spin-btn" type="button">SPIN WHEEL</button>
-            <button id="summon-btn" type="button">SUMMON</button>
-            <select id="summon-select" aria-label="Monster template">
-              <option value="ECHO">ECHO / 1 MANA</option>
-              <option value="PULSE">PULSE / 2 MANA</option>
-              <option value="VEIL">VEIL / 3 MANA</option>
-            </select>
-            <button id="move-monster-btn" type="button">MOVE MONSTER</button>
-            <button id="buy-doomsday-btn" type="button">BUY / ARM VOID</button>
-            <button id="use-doomsday-btn" type="button">TRIGGER VOID</button>
-            <button id="end-turn-btn" class="primary" type="button">END TURN</button>
-            <button id="reset-btn" class="danger" type="button">RESET MATCH</button>
-          </div>
-
-          <div class="seat-controls">
-            <p class="section-kicker">COUCH CO-OP / CPU</p>
-            <label>ALPHA <select id="seat-alpha"><option>HUMAN</option><option>CPU</option></select></label>
-            <label>BETA <select id="seat-beta"><option>HUMAN</option><option>CPU</option></select></label>
-            <label>GAMMA <select id="seat-gamma"><option>HUMAN</option><option>CPU</option></select></label>
-            <label>DEMON <select id="seat-demon"><option>HUMAN</option><option>CPU</option></select></label>
-            <label class="check"><input id="confirm-move" type="checkbox"> Confirm move clicks</label>
-          </div>
-
-          <div class="snapshot-controls">
-            <button id="save-btn" type="button">SAVE LOCAL</button>
-            <button id="load-btn" type="button">LOAD LOCAL</button>
-            <button id="copy-state-btn" type="button">COPY DEBUG STATE</button>
-            <button id="paste-state-btn" type="button">PASTE DEBUG STATE</button>
-          </div>
-        </section>
-
-        <section class="log-panel">
-          <h2>COMBAT / EVENT LOG</h2>
-          <ol id="event-log"></ol>
-        </section>
-      </aside>
-    </main>
-
-    <section class="roster" aria-labelledby="roster-title">
-      <div class="section-title">
-        <p class="section-kicker">CHOOSE YOUR PATH</p>
-        <h2 id="roster-title">CLASSIC CHARACTERS</h2>
-      </div>
-      <div class="character-grid">
-        <article class="character-card hero-alpha">
-          <div class="portrait" aria-hidden="true"><i></i><b></b></div>
-          <div>
-            <h3>SENTINEL MERCENARY</h3>
-            <p>+15 power in the forest.</p>
-            <dl><div><dt>POWER</dt><dd>10</dd></div><div><dt>GOLD</dt><dd>0</dd></div></dl>
-          </div>
-        </article>
-        <article class="character-card hero-beta">
-          <div class="portrait" aria-hidden="true"><i></i><b></b></div>
-          <div>
-            <h3>THE RIZZARD</h3>
-            <p>Teleport a monster once every 2 turns. +20 power in the casino.</p>
-            <dl><div><dt>POWER</dt><dd>10</dd></div><div><dt>GOLD</dt><dd>5</dd></div></dl>
-          </div>
-        </article>
-        <article class="character-card hero-gamma">
-          <div class="portrait" aria-hidden="true"><i></i><b></b></div>
-          <div>
-            <h3>THE IMPOSTER</h3>
-            <p>+10 power in the void.</p>
-            <dl><div><dt>POWER</dt><dd>10</dd></div><div><dt>GOLD</dt><dd>15</dd></div></dl>
-          </div>
-        </article>
-      </div>
-      <p class="roster-goal">GOAL: DEFEAT <strong>DEMON</strong></p>
-    </section>
-
-    <section class="upgrades" aria-labelledby="upgrade-title">
-      <div class="section-title">
-        <p class="section-kicker">SPEND GOLD · GROW STRONGER</p>
-        <h2 id="upgrade-title">PLAYER UPGRADES</h2>
-      </div>
-      <div class="upgrade-grid">
-        <article><span>COST 5</span><b>+1 MOVE SPACE</b><small>+5 PERMA POWER</small></article>
-        <article><span>COST 10</span><b>GET 1 TELEPORT / 10 TURNS</b><small>+10 PERMA POWER</small></article>
-        <article><span>COST 20</span><b>MOVE A MONSTER</b><small>X2 POWER · PERMANENT</small></article>
-        <article><span>COST 30</span><b>SWAP WITH ADJACENT MONSTER</b><small>+30 PERMA POWER</small></article>
-        <article><span>COST 50</span><b>GET A REVIVE</b><small>X5 POWER · PERMANENT</small></article>
-        <article><span>COST 100</span><b>MOVE 5 SPACES / TURN</b><small>ALL POWER IS PERMANENT</small></article>
+      <div class="board-legend">
+        <span><i class="legend-home"></i>GROUP HOME</span>
+        <span><i class="legend-path"></i>FOREST TILE</span>
+        <span><i class="legend-danger"></i>DANGER AREA</span>
       </div>
     </section>
 
-    <footer>
-      <span>HERO'S VENTURE</span>
-      <p>SHAPE-ONLY PROTOTYPE · NO EXTERNAL ART</p>
-    </footer>
-  </div>
-
-  <div id="event-banner" class="event-banner" role="status" aria-live="polite"></div>
-
-  <dialog id="combat-modal" class="combat-modal">
-    <form method="dialog">
-      <p class="section-kicker">CLASSIC COMBAT PREVIEW</p>
-      <h2 id="combat-title">ATTACK</h2>
-      <div class="combat-preview">
-        <div><span>ATTACKER</span><strong id="combat-attacker">—</strong></div>
-        <div><span>TARGET</span><strong id="combat-target">—</strong></div>
-        <div><span>DIE</span><strong id="combat-die">—</strong></div>
-        <div><span>PURE DMG</span><strong id="combat-pure">—</strong></div>
-        <div><span>RESOURCE</span><strong id="combat-resource">—</strong></div>
-        <div><span>FIZZLE</span><strong id="combat-fizzle">NO</strong></div>
+    <section id="combat-screen" class="screen combat-screen" aria-labelledby="combat-title">
+      <div class="combat-atmosphere" aria-hidden="true"></div>
+      <header class="combat-header">
+        <p>COMBAT</p>
+        <h2 id="combat-title">CLASH IN THE FOREST</h2>
+      </header>
+      <div class="combat-arena">
+        <article class="combatant attacker">
+          <div id="combat-attacker-art" class="combat-portrait"></div>
+          <p id="combat-attacker-role">HERO</p>
+          <h3 id="combat-attacker-name">—</h3>
+          <div class="combat-health">
+            <span>POWER</span>
+            <strong id="combat-attacker-power">—</strong>
+          </div>
+        </article>
+        <div class="dice-zone">
+          <p id="combat-phase">YOUR TURN</p>
+          <div id="dice" class="dice" aria-label="Dice result">?</div>
+          <p id="damage-readout" class="damage-readout">ROLL + PERMA POWER</p>
+          <button id="roll-button" type="button">ROLL DICE</button>
+        </div>
+        <article class="combatant defender">
+          <div id="combat-defender-art" class="combat-portrait"></div>
+          <p id="combat-defender-role">DEMON</p>
+          <h3 id="combat-defender-name">—</h3>
+          <div class="combat-health">
+            <span>POWER</span>
+            <strong id="combat-defender-power">—</strong>
+          </div>
+        </article>
       </div>
-      <p id="combat-ability" class="combat-ability">No special combat hook.</p>
-      <div class="modal-actions">
-        <button id="combat-cancel" value="cancel">CANCEL</button>
-        <button id="combat-confirm" class="primary" value="confirm">ROLL & ATTACK</button>
+      <p id="combat-log" class="combat-log">The clash begins.</p>
+    </section>
+
+    <section id="settings-screen" class="screen settings-screen" aria-labelledby="settings-title">
+      <header class="selection-header">
+        <p>OPTIONS</p>
+        <h2 id="settings-title">SETTINGS</h2>
+      </header>
+      <div class="settings-panel">
+        <label>
+          <span>SCREEN SHAKE</span>
+          <input id="shake-setting" type="checkbox" checked>
+        </label>
+        <label>
+          <span>SHOW MOVEMENT HINTS</span>
+          <input id="hints-setting" type="checkbox" checked>
+        </label>
+        <label>
+          <span>COMBAT SPEED</span>
+          <input id="speed-setting" type="range" min="1" max="3" value="2">
+        </label>
       </div>
-    </form>
-  </dialog>
+      <button class="back-button" data-back="menu" type="button">BACK TO MENU</button>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
 
   <script src="assets.js"></script>
   <script src="data.js"></script>
   <script src="engine.js"></script>
-  <script src="bots.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -1,656 +1,426 @@
 (() => {
   const DATA = globalThis.HV_DATA;
   const ENGINE = globalThis.HV_ENGINE;
-  const ASSETS = globalThis.HV_ASSETS;
-  const BOTS = globalThis.HV_BOTS;
-  if (!DATA || !ENGINE || !ASSETS || !BOTS) {
-    throw new Error("data.js, assets.js, engine.js, and bots.js must load before app.js");
+  if (!DATA || !ENGINE) {
+    throw new Error("data.js and engine.js must load before app.js");
   }
 
-  const canvas = document.getElementById("board");
-  const ctx = canvas.getContext("2d");
-  const boardHint = document.getElementById("board-hint");
-  const nodeMap = new Map(DATA.NODES.map((node) => [node.id, node]));
-  let state = ENGINE.createInitialState();
-  let pendingAction = null;
-  let selectedMonsterId = null;
-  let pendingAttackTargetId = null;
-  let eventTimer = null;
+  const screens = [...document.querySelectorAll(".screen")];
+  const titleScreen = document.getElementById("title-screen");
+  const menuScreen = document.getElementById("menu-screen");
+  const demonScreen = document.getElementById("demon-screen");
+  const heroScreen = document.getElementById("hero-screen");
+  const gameScreen = document.getElementById("game-screen");
+  const combatScreen = document.getElementById("combat-screen");
+  const settingsScreen = document.getElementById("settings-screen");
+  const startButton = document.getElementById("start-button");
+  const menuOptions = [...document.querySelectorAll(".menu-option")];
+  const heroOptions = document.getElementById("hero-options");
+  const heroPlayerLabel = document.getElementById("hero-player-label");
+  const partyStatus = document.getElementById("party-status");
+  const board = document.getElementById("board");
+  const actorPortrait = document.getElementById("actor-portrait");
+  const actorRole = document.getElementById("actor-role");
+  const actorName = document.getElementById("actor-name");
+  const actorPower = document.getElementById("actor-power");
+  const actorPerma = document.getElementById("actor-perma");
+  const actorSpeed = document.getElementById("actor-speed");
+  const actorMessage = document.getElementById("actor-message");
+  const turnName = document.getElementById("turn-name");
+  const turnCount = document.getElementById("turn-count");
+  const moveButton = document.getElementById("move-button");
+  const attackButton = document.getElementById("attack-button");
+  const finishButton = document.getElementById("finish-button");
+  const rollButton = document.getElementById("roll-button");
+  const dice = document.getElementById("dice");
+  const damageReadout = document.getElementById("damage-readout");
+  const combatPhase = document.getElementById("combat-phase");
+  const combatLog = document.getElementById("combat-log");
+  const combatAttackerName = document.getElementById("combat-attacker-name");
+  const combatDefenderName = document.getElementById("combat-defender-name");
+  const combatAttackerPower = document.getElementById("combat-attacker-power");
+  const combatDefenderPower = document.getElementById("combat-defender-power");
+  const combatAttackerRole = document.getElementById("combat-attacker-role");
+  const combatDefenderRole = document.getElementById("combat-defender-role");
+  const combatAttackerArt = document.getElementById("combat-attacker-art");
+  const combatDefenderArt = document.getElementById("combat-defender-art");
+  const toast = document.getElementById("toast");
 
-  const elements = {
-    round: document.getElementById("round-value"),
-    active: document.getElementById("active-value"),
-    queue: document.getElementById("queue-value"),
-    actorName: document.getElementById("actor-name"),
-    actorType: document.getElementById("actor-type"),
-    resourceLabel: document.getElementById("resource-label"),
-    resourceValue: document.getElementById("resource-value"),
-    resourceBar: document.getElementById("resource-bar"),
-    power: document.getElementById("power-value"),
-    perma: document.getElementById("perma-value"),
-    score: document.getElementById("score-value"),
-    gold: document.getElementById("gold-value"),
-    node: document.getElementById("node-value"),
-    doomsdayBadge: document.getElementById("doomsday-badge"),
-    log: document.getElementById("event-log"),
-    move: document.getElementById("move-btn"),
-    attack: document.getElementById("attack-btn"),
-    spin: document.getElementById("spin-btn"),
-    summon: document.getElementById("summon-btn"),
-    summonSelect: document.getElementById("summon-select"),
-    moveMonster: document.getElementById("move-monster-btn"),
-    buyDoomsday: document.getElementById("buy-doomsday-btn"),
-    useDoomsday: document.getElementById("use-doomsday-btn"),
-    endTurn: document.getElementById("end-turn-btn"),
-    reset: document.getElementById("reset-btn")
-    ,
-    seatAlpha: document.getElementById("seat-alpha"),
-    seatBeta: document.getElementById("seat-beta"),
-    seatGamma: document.getElementById("seat-gamma"),
-    seatDemon: document.getElementById("seat-demon"),
-    confirmMove: document.getElementById("confirm-move"),
-    save: document.getElementById("save-btn"),
-    load: document.getElementById("load-btn"),
-    copyState: document.getElementById("copy-state-btn"),
-    pasteState: document.getElementById("paste-state-btn"),
-    eventBanner: document.getElementById("event-banner"),
-    combatModal: document.getElementById("combat-modal"),
-    combatTitle: document.getElementById("combat-title"),
-    combatAttacker: document.getElementById("combat-attacker"),
-    combatTarget: document.getElementById("combat-target"),
-    combatDie: document.getElementById("combat-die"),
-    combatPure: document.getElementById("combat-pure"),
-    combatResource: document.getElementById("combat-resource"),
-    combatFizzle: document.getElementById("combat-fizzle"),
-    combatAbility: document.getElementById("combat-ability"),
-    combatConfirm: document.getElementById("combat-confirm")
-  };
+  let currentScreen = "title";
+  let menuIndex = 0;
+  let selectedHeroIds = [];
+  let state = null;
+  let pendingMove = false;
+  let pendingAttack = false;
+  let combat = null;
+  let combatJustEnded = false;
+  let toastTimer = null;
 
-  function setText(element, text) {
-    element.textContent = text;
+  function showScreen(id) {
+    currentScreen = id;
+    screens.forEach((screen) => {
+      screen.classList.toggle("active", screen.id === `${id}-screen`);
+    });
   }
 
-  function isDemon(actor) {
-    return actor && actor.id === DATA.DEMON.id;
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 1300);
   }
 
-  function isHero(actor) {
-    return actor && Object.prototype.hasOwnProperty.call(DATA.HEROES, actor.id);
+  function openMenu() {
+    showScreen("menu");
+    menuIndex = 0;
+    updateMenuSelection();
   }
 
-  function getCanvasPoint(event) {
-    const rect = canvas.getBoundingClientRect();
-    return {
-      x: (event.clientX - rect.left) * canvas.width / rect.width,
-      y: (event.clientY - rect.top) * canvas.height / rect.height
-    };
+  function updateMenuSelection() {
+    menuOptions.forEach((option, index) => {
+      option.classList.toggle("selected", index === menuIndex);
+    });
   }
 
-  function findNodeAt(point) {
-    return DATA.NODES.find((node) => Math.hypot(point.x - node.x, point.y - node.y) <= 29);
-  }
-
-  function findActorAtNode(nodeId) {
-    const units = ENGINE.getActorsAtNode(state, nodeId);
-    const active = ENGINE.getActiveActor(state);
-    return units.find((unit) => unit.id !== active.id) || null;
-  }
-
-  function eventText(event) {
-    if (event.type === "DICE_ROLL") {
-      return `DICE ${event.rolls.join(" + ")}${event.bonus ? ` + ${event.bonus}` : ""} = ${event.total} · PURE ${ENGINE.formatBig(event.pureDamage)}`;
+  function runMenuAction(action) {
+    if (action === "play") {
+      selectedHeroIds = [];
+      showScreen("demon");
+    } else if (action === "settings") {
+      showScreen("settings");
+    } else if (action === "exit") {
+      window.close();
+      showToast("THE TAB CAN ONLY CLOSE WHEN THE BROWSER ALLOWS IT.");
     }
-    if (event.type === "BURN_FIZZLE") return `BURN FIZZLE · ${Math.round(event.ratio * 100)}% POWER`;
-    if (event.type === "WHEEL_OUTCOME") return `THE WHEEL · ${event.label}`;
-    if (event.type === "DOOMSDAY_ARMED") return "VOID ARMED";
-    if (event.type === "DOOMSDAY_TRIGGERED") return "WHY ARE WE HERE? · GLOBAL WIPE";
-    return event.type;
   }
 
-  function drainEvents(events) {
-    if (!events.length) return;
-    let index = 0;
-    const showNext = () => {
-      if (index >= events.length) {
-        eventTimer = null;
-        return;
-      }
-      elements.eventBanner.textContent = eventText(events[index]);
-      elements.eventBanner.classList.add("show");
-      index += 1;
-      eventTimer = setTimeout(() => {
-        elements.eventBanner.classList.remove("show");
-        eventTimer = setTimeout(showNext, 240);
-      }, 1050);
-    };
-    if (eventTimer) clearTimeout(eventTimer);
-    showNext();
+  function renderHeroOptions() {
+    heroOptions.replaceChildren();
+    Object.values(DATA.HEROES).forEach((hero) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "hero-card";
+      card.dataset.hero = hero.id;
+      card.disabled = selectedHeroIds.includes(hero.id);
+      if (card.disabled) card.classList.add("taken");
+
+      const portrait = document.createElement("div");
+      portrait.className = "portrait";
+      const figure = document.createElement("span");
+      figure.className = "figure";
+      portrait.appendChild(figure);
+
+      const copy = document.createElement("div");
+      copy.className = "hero-copy";
+      copy.innerHTML =
+        `<strong>${hero.name.toUpperCase()}</strong>` +
+        `<em>${hero.title}</em>` +
+        `<p>${hero.description}</p>`;
+
+      card.append(portrait, copy);
+      card.addEventListener("click", () => selectHero(hero.id));
+      heroOptions.appendChild(card);
+    });
   }
 
-  function dispatch(action, random) {
-    const result = ENGINE.step(state, action, random);
-    state = result.nextState;
-    pendingAction = null;
-    selectedMonsterId = null;
-    pendingAttackTargetId = null;
-    drainEvents(result.events);
-    render();
-    scheduleCpuTurn();
-  }
-
-  function setPending(action, hint) {
-    pendingAction = action;
-    boardHint.textContent = hint;
-    render();
-  }
-
-  function resetMatch() {
-    state = ENGINE.createInitialState();
-    pendingAction = null;
-    selectedMonsterId = null;
-    pendingAttackTargetId = null;
-    render();
-  }
-
-  function getSeat(actorId) {
-    const seat = actorId === "DEMON"
-      ? elements.seatDemon
-      : actorId === "ALPHA"
-        ? elements.seatAlpha
-        : actorId === "BETA"
-          ? elements.seatBeta
-          : elements.seatGamma;
-    return seat.value;
-  }
-
-  function scheduleCpuTurn() {
-    const active = ENGINE.getActiveActor(state);
-    if (!active || state.gameOver || getSeat(active.id) !== "CPU") return;
-    setTimeout(() => {
-      const current = ENGINE.getActiveActor(state);
-      if (!current || state.gameOver || getSeat(current.id) !== "CPU") return;
-      const actions = BOTS.legalActions(state, current.id);
-      dispatch(BOTS.chooseAction(state, current.id, actions));
-    }, 520);
-  }
-
-  function openCombatPreview(target) {
-    const actor = ENGINE.getActiveActor(state);
-    if (!actor || !target) return;
-    const resourceBefore = actor.resource;
-    const burn = ENGINE.resolveBurn(actor, 1);
-    actor.resource = resourceBefore;
-    const executeEligible =
-      actor.id === "GAMMA" &&
-      target.id !== DATA.DEMON.id &&
-      actor.power * 2n < target.power;
-
-    elements.combatTitle.textContent = `${actor.code} VS ${target.code}`;
-    elements.combatAttacker.textContent = actor.code;
-    elements.combatTarget.textContent = target.code;
-    elements.combatDie.textContent =
-      `${actor.dieSpec.count}D${actor.dieSpec.sides}${actor.dieSpec.bonus ? ` +${actor.dieSpec.bonus}` : ""}`;
-    elements.combatPure.textContent = ENGINE.formatBig(
-      actor.permaPower * BigInt(Math.floor(burn.multiplier * 1000)) / 1000n
-    );
-    elements.combatResource.textContent =
-      `${actor.resource} ${actor.resourceType} · ${burn.fizzled ? "STARVED" : "FULL"}`;
-    elements.combatFizzle.textContent = burn.fizzled
-      ? `${Math.round(burn.multiplier * 100)}%`
-      : "NO";
-    elements.combatAbility.textContent = executeEligible
-      ? "ANCIENT EYE EXECUTE WINDOW · target power is more than twice your power."
-      : actor.id === "GAMMA"
-        ? "ANCIENT EYE EXECUTE · disabled on the Demon."
-        : "No special combat hook.";
-    pendingAttackTargetId = target.id;
-    elements.combatModal.showModal();
-  }
-
-  function drawPolygon(x, y, radius, sides, rotation = 0) {
-    ctx.beginPath();
-    for (let i = 0; i < sides; i += 1) {
-      const angle = rotation + i * Math.PI * 2 / sides;
-      const px = x + Math.cos(angle) * radius;
-      const py = y + Math.sin(angle) * radius;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
-  }
-
-  function drawNode(node, reachable) {
-    const zone = DATA.ZONES[node.zone];
-    ctx.save();
-    ctx.lineWidth = reachable ? 5 : 2;
-    ctx.strokeStyle = reachable ? "#ffffff" : zone.edge;
-    ctx.fillStyle = zone.color;
-    ctx.shadowBlur = reachable ? 18 : 7;
-    ctx.shadowColor = reachable ? "#ffffff" : zone.color;
-
-    if (node.zone === "home") {
-      ctx.beginPath();
-      ctx.arc(node.x, node.y, 25, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    } else if (node.zone === "wilds") {
-      drawPolygon(node.x, node.y, 28, 4, Math.PI / 4);
-      ctx.fill();
-      ctx.stroke();
-    } else if (node.zone === "rift") {
-      drawPolygon(node.x, node.y, 28, 6, Math.PI / 6);
-      ctx.fill();
-      ctx.stroke();
+  function selectHero(heroId) {
+    if (selectedHeroIds.includes(heroId)) return;
+    selectedHeroIds.push(heroId);
+    const playerNumber = selectedHeroIds.length;
+    if (playerNumber < 3) {
+      heroPlayerLabel.textContent = `PLAYER ${playerNumber + 1} · CHOOSE YOUR HERO`;
+      partyStatus.textContent =
+        `PARTY: ${selectedHeroIds.map((id) => DATA.HEROES[id].name).join(" · ")}`;
+      renderHeroOptions();
     } else {
-      drawPolygon(node.x, node.y, 31, 8, Math.PI / 8);
-      ctx.fill();
-      ctx.stroke();
+      partyStatus.textContent =
+        `PARTY: ${selectedHeroIds.map((id) => DATA.HEROES[id].name).join(" · ")}`;
+      state = ENGINE.createInitialState(selectedHeroIds);
+      showScreen("game");
+      renderGame();
     }
-
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = "800 10px Arial";
-    ctx.textAlign = "center";
-    ctx.fillText(node.id.toUpperCase(), node.x, node.y + 43);
-    if (node.type === "wheel") {
-      ctx.strokeStyle = "#fef3c7";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(node.x, node.y, 15, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = "#fef3c7";
-      ctx.fillText("W", node.x, node.y + 4);
-    }
-    ctx.restore();
   }
 
-  function drawBackdrop() {
-    const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    sky.addColorStop(0, "#2d3560");
-    sky.addColorStop(.32, "#7b4f65");
-    sky.addColorStop(.58, "#b85f50");
-    sky.addColorStop(.59, "#172130");
-    sky.addColorStop(1, "#090b10");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    ctx.save();
-    ctx.globalAlpha = .78;
-    ctx.fillStyle = "#222944";
-    ctx.beginPath();
-    ctx.moveTo(0, 285);
-    for (let x = 0; x <= canvas.width; x += 55) {
-      const peak = 245 + Math.sin(x * .026) * 28 + (x % 110 === 0 ? 38 : 0);
-      ctx.lineTo(x, peak);
-    }
-    ctx.lineTo(canvas.width, canvas.height);
-    ctx.lineTo(0, canvas.height);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.globalAlpha = .54;
-    ctx.fillStyle = "#101725";
-    ctx.beginPath();
-    ctx.moveTo(0, 342);
-    for (let x = 0; x <= canvas.width; x += 38) {
-      ctx.lineTo(x, 310 + Math.sin(x * .043) * 34);
-    }
-    ctx.lineTo(canvas.width, canvas.height);
-    ctx.lineTo(0, canvas.height);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.globalAlpha = .18;
-    ctx.fillStyle = "#ffb66d";
-    ctx.beginPath();
-    ctx.arc(740, 130, 53, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    ctx.save();
-    ctx.fillStyle = "rgba(255,255,255,.66)";
-    ctx.font = "800 11px Arial";
-    ctx.textAlign = "left";
-    ctx.fillText("HOME", 82, 492);
-    ctx.fillText("THE WILD", 116, 235);
-    ctx.fillText("THE VOID", 620, 282);
-    ctx.fillText("DEMON SPAWN", 398, 55);
-    ctx.restore();
+  function beginHeroSelection() {
+    selectedHeroIds = [];
+    heroPlayerLabel.textContent = "PLAYER 1 · CHOOSE YOUR HERO";
+    partyStatus.textContent = "PARTY: NONE SELECTED";
+    renderHeroOptions();
+    showScreen("hero");
   }
 
-  function drawActor(unit, index, node) {
-    const offset = (index - 0.5) * 24;
-    const x = node.x + offset;
-    const y = node.y - 2;
-    ctx.save();
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    const active = ENGINE.getActiveActor(state);
-    if (active && active.id === unit.id) {
-      ctx.save();
-      ctx.strokeStyle = "#f7d77b";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(x, y, 25, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    if (isDemon(unit)) {
-      ctx.fillStyle = "#dc2626";
-      ctx.strokeStyle = "#fecaca";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(x, y - 20);
-      ctx.lineTo(x + 18, y + 17);
-      ctx.lineTo(x - 18, y + 17);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "900 14px Arial";
-      ctx.fillText("D", x, y + 5);
-    } else if (isHero(unit)) {
-      ctx.fillStyle = "#0284c7";
-      ctx.strokeStyle = "#bae6fd";
-      ctx.lineWidth = 2;
-      ctx.fillRect(x - 17, y - 17, 34, 34);
-      ctx.strokeRect(x - 17, y - 17, 34, 34);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "900 13px Arial";
-      ctx.fillText(unit.code[0], x, y + 1);
-    } else {
-      ctx.fillStyle = "#f97316";
-      ctx.strokeStyle = "#fed7aa";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(x, y, 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "900 11px Arial";
-      ctx.fillText(unit.code[0], x, y + 1);
-      ctx.fillStyle = "#ffedd5";
-      ctx.font = "800 10px Arial";
-      ctx.fillText(ENGINE.formatBig(unit.power), x, y + 29);
-    }
-    const sprite = ASSETS.get(`${unit.spriteKey || "shape"}_${unit.alive === false ? "dead" : "idle"}`);
-    if (sprite) {
-      ctx.drawImage(sprite, x - 20, y - 20, 40, 40);
-    }
-    const powerRatio = Math.min(1, Number(unit.power) / 100);
-    ctx.fillStyle = "rgba(0,0,0,.72)";
-    ctx.fillRect(x - 21, y + 23, 42, 5);
-    ctx.fillStyle = powerRatio > .35 ? "#78bd55" : "#f05a34";
-    ctx.fillRect(x - 20, y + 24, 40 * powerRatio, 3);
-    ctx.restore();
+  function getActiveActor() {
+    return state ? ENGINE.getActiveActor(state) : null;
   }
 
-  function drawBoard() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    drawBackdrop();
+  function getTargetFor(actor) {
+    if (!actor) return null;
+    const units = ENGINE.getActorsAtNode(state, actor.nodeId);
+    if (actor.id === DATA.DEMON.id) {
+      return units.find((unit) => unit.id !== DATA.DEMON.id && unit.alive) || null;
+    }
+    return units.find((unit) => unit.id === DATA.DEMON.id && unit.alive) || null;
+  }
 
-    ctx.save();
-    ctx.strokeStyle = "rgba(240, 210, 150, .34)";
-    ctx.lineWidth = 3;
-    ctx.setLineDash([9, 7]);
-    DATA.NODES.forEach((node) => {
-      node.neighbors.forEach((neighborId) => {
-        const neighbor = nodeMap.get(neighborId);
-        if (node.id < neighborId) {
-          ctx.beginPath();
-          ctx.moveTo(node.x, node.y);
-          ctx.lineTo(neighbor.x, neighbor.y);
-          ctx.stroke();
-        }
+  function renderBoard() {
+    board.replaceChildren();
+    const active = getActiveActor();
+    const reachable = pendingMove && active
+      ? ENGINE.getReachableNodes(state, active.id)
+      : [];
+    const target = pendingAttack ? getTargetFor(active) : null;
+    const actorsByNode = new Map();
+    DATA.BOARD.forEach((tile) => {
+      const actors = ENGINE.getActorsAtNode(state, tile.id);
+      actorsByNode.set(tile.id, actors);
+    });
+
+    DATA.BOARD.forEach((tile, index) => {
+      const element = document.createElement("button");
+      element.type = "button";
+      element.className = `forest-tile ${tile.kind}`;
+      element.dataset.node = tile.id;
+      element.setAttribute("aria-label", `${tile.label}, tile ${index + 1}`);
+      if (reachable.includes(tile.id)) element.classList.add("reachable");
+      if (target && target.nodeId === tile.id) element.classList.add("targetable");
+
+      const number = document.createElement("span");
+      number.className = "tile-number";
+      number.textContent = String(index + 1).padStart(2, "0");
+      const label = document.createElement("span");
+      label.className = "tile-label";
+      label.textContent = tile.label;
+      element.append(number, label);
+
+      const actors = actorsByNode.get(tile.id) || [];
+      actors.forEach((actor) => {
+        const token = document.createElement("span");
+        token.className =
+          `tile-token ${actor.id === DATA.DEMON.id ? "demon" : "hero"}`;
+        token.textContent = actor.id === DATA.DEMON.id
+          ? "D"
+          : actor.name[0].toUpperCase();
+        token.title = actor.name;
+        element.appendChild(token);
       });
-    });
-    ctx.restore();
 
-    const active = ENGINE.getActiveActor(state);
-    let reachable = [];
-    if (active && (pendingAction === "move" || pendingAction === "moveMonsterDest")) {
-      const actor = pendingAction === "moveMonsterDest"
-        ? state.monsters[selectedMonsterId]
-        : active;
-      if (actor) {
-        reachable = ENGINE.getReachableNodes(state, actor.id);
+      element.addEventListener("click", () => handleTileClick(tile.id));
+      board.appendChild(element);
+    });
+  }
+
+  function handleTileClick(nodeId) {
+    const active = getActiveActor();
+    if (!active || state.gameOver) return;
+    if (pendingMove) {
+      if (ENGINE.moveActor(state, active.id, nodeId)) {
+        pendingMove = false;
+        actorMessage.textContent = `${active.name} moved. You may attack once.`;
+        renderGame();
+      } else {
+        showToast("THAT TILE IS NOT REACHABLE.");
+      }
+      return;
+    }
+    if (pendingAttack) {
+      const target = getTargetFor(active);
+      if (target && target.nodeId === nodeId) {
+        openCombat(target);
+      } else {
+        showToast("CHOOSE THE ENEMY TILE.");
       }
     }
+  }
 
-    DATA.NODES.forEach((node) => drawNode(node, reachable.includes(node.id)));
+  function renderActorPanel() {
+    const active = getActiveActor();
+    if (!active) return;
+    actorPortrait.classList.toggle("demon", active.id === DATA.DEMON.id);
+    actorRole.textContent = active.id === DATA.DEMON.id ? "DEMON" : "HERO";
+    actorName.textContent = active.name;
+    actorPower.textContent = active.power;
+    actorPerma.textContent = active.permaPower;
+    actorSpeed.textContent = active.moveRemaining;
+    turnName.textContent = active.name.toUpperCase();
+    turnCount.textContent = `ROUND ${state.round}`;
 
-    DATA.NODES.forEach((node) => {
-      const units = ENGINE.getActorsAtNode(state, node.id);
-      units.forEach((unit, index) => drawActor(unit, index, node));
-    });
-
-    if (state.doomsday.armed) {
-      ctx.save();
-      ctx.fillStyle = "#991b1b";
-      ctx.strokeStyle = "#fecaca";
-      ctx.lineWidth = 2;
-      ctx.fillRect(18, 18, 126, 34);
-      ctx.strokeRect(18, 18, 126, 34);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "900 13px Arial";
-      ctx.textAlign = "center";
-      ctx.fillText("VOID ARMED", 81, 40);
-      ctx.restore();
-    }
+    moveButton.disabled =
+      state.gameOver || active.moveRemaining < 1 || pendingMove;
+    attackButton.disabled =
+      state.gameOver || active.attacked || !getTargetFor(active);
+    finishButton.disabled = Boolean(state.gameOver);
 
     if (state.gameOver) {
-      ctx.save();
-      ctx.fillStyle = "rgba(9, 10, 15, 0.78)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "900 42px Arial";
-      ctx.textAlign = "center";
-      ctx.fillText(`${state.gameOver} WINS`, canvas.width / 2, canvas.height / 2);
-      ctx.restore();
+      actorMessage.textContent =
+        state.gameOver === "HEROES" ? "THE DEMON HAS FALLEN." : "THE PARTY HAS FALLEN.";
+      moveButton.disabled = true;
+      attackButton.disabled = true;
+      finishButton.disabled = true;
+    } else if (pendingMove) {
+      actorMessage.textContent = "Choose a highlighted adjacent tile.";
+    } else if (pendingAttack) {
+      actorMessage.textContent = "Choose the enemy tile to begin combat.";
+    } else if (combatJustEnded) {
+      actorMessage.textContent = "Combat ended. Finish your turn.";
+    } else {
+      actorMessage.textContent =
+        active.moveRemaining > 0
+          ? "Move one tile, attack once, or finish your turn."
+          : "Movement spent. You may attack once.";
     }
   }
 
-  function renderInspector() {
-    const active = ENGINE.getActiveActor(state);
-    elements.round.textContent = state.round;
-    elements.queue.textContent = `QUEUE ${state.turnQueue.join(" → ")}`;
+  function renderGame() {
+    renderBoard();
+    renderActorPanel();
+  }
 
-    if (!active) {
-      elements.active.textContent = "—";
-      elements.actorName.textContent = "—";
+  function openCombat(target) {
+    const active = getActiveActor();
+    if (!active || !ENGINE.markAttackUsed(state, active.id)) return;
+    combat = ENGINE.createCombat(state, active.id, target.id);
+    if (!combat) return;
+    pendingAttack = false;
+    pendingMove = false;
+    renderCombat();
+    showScreen("combat");
+  }
+
+  function renderCombat() {
+    const attacker = ENGINE.getActorById(state, combat.attackerId);
+    const defender = ENGINE.getActorById(state, combat.defenderId);
+    combatAttackerName.textContent = attacker.name;
+    combatDefenderName.textContent = defender.name;
+    combatAttackerPower.textContent = attacker.power;
+    combatDefenderPower.textContent = defender.power;
+    combatAttackerRole.textContent =
+      attacker.id === DATA.DEMON.id ? "DEMON" : "HERO";
+    combatDefenderRole.textContent =
+      defender.id === DATA.DEMON.id ? "DEMON" : "HERO";
+    combatAttackerArt.classList.toggle("demon", attacker.id === DATA.DEMON.id);
+    combatDefenderArt.classList.toggle("demon", defender.id === DATA.DEMON.id);
+    combatPhase.textContent =
+      combat.side === "attacker" ? `${attacker.name.toUpperCase()} · YOUR TURN` : `${defender.name.toUpperCase()} · THEIR TURN`;
+    dice.innerHTML = "<span>?</span>";
+    damageReadout.textContent =
+      `${attacker.name.toUpperCase()} PURE POWER ${attacker.permaPower}`;
+    combatLog.textContent =
+      combat.log.length ? combat.log[combat.log.length - 1] : "The clash begins.";
+    rollButton.disabled = false;
+  }
+
+  function finishCombat() {
+    combatJustEnded = true;
+    combat = null;
+    showScreen("game");
+    renderGame();
+    finishButton.classList.add("primary");
+  }
+
+  function rollDice() {
+    if (!combat || combat.complete) return;
+    rollButton.disabled = true;
+    dice.classList.remove("rolling");
+    void dice.offsetWidth;
+    dice.classList.add("rolling");
+    const rolling = ENGINE.getActorById(state, combat.side === "attacker"
+      ? combat.attackerId
+      : combat.defenderId);
+    const target = ENGINE.getActorById(state, combat.side === "attacker"
+      ? combat.defenderId
+      : combat.attackerId);
+    ENGINE.rollCombat(state, combat);
+    dice.innerHTML = `<span>${combat.roll}</span>`;
+    damageReadout.textContent =
+      `${combat.roll} + ${rolling.permaPower} PURE POWER = ${combat.damage} DAMAGE`;
+    combatLog.textContent =
+      `${rolling.name} rolled ${combat.roll} + ${rolling.permaPower} = ${combat.damage}. ${target.name} now has ${target.power} power.`;
+    combatAttackerPower.textContent =
+      ENGINE.getActorById(state, combat.attackerId).power;
+    combatDefenderPower.textContent =
+      ENGINE.getActorById(state, combat.defenderId).power;
+
+    if (combat.complete) {
+      combatPhase.textContent = "COMBAT ENDED";
+      rollButton.disabled = true;
+      setTimeout(finishCombat, 1050);
       return;
     }
 
-    elements.active.textContent = active.code;
-    elements.actorName.textContent = active.code;
-    elements.actorType.textContent =
-      `${isDemon(active) ? "DEMON" : "HERO"} / ${getSeat(active.id)}`;
-    elements.resourceLabel.textContent = active.resourceType;
-    elements.resourceValue.textContent = `${active.resource} / ${active.resourceMax}`;
-    elements.resourceBar.style.width = `${Math.min(100, active.resource / active.resourceMax * 100)}%`;
-    elements.power.textContent = ENGINE.formatBig(active.power);
-    elements.perma.textContent = ENGINE.formatBig(active.permaPower);
-    elements.score.textContent = ENGINE.formatBig(ENGINE.computePowerScore(active));
-    elements.gold.textContent = active.gold;
-    elements.node.textContent = active.nodeId;
-
-    const armed = state.doomsday.armed;
-    elements.doomsdayBadge.textContent = armed
-      ? `VOID ARMED / ${state.doomsday.ownerId}`
-      : "VOID / SAFE";
-    elements.doomsdayBadge.className = armed ? "armed" : "";
+    combatPhase.textContent =
+      `${ENGINE.getActorById(state, combat.defenderId).name.toUpperCase()} · THEIR TURN`;
+    damageReadout.textContent =
+      `${ENGINE.getActorById(state, combat.defenderId).name.toUpperCase()} PURE POWER ` +
+      `${ENGINE.getActorById(state, combat.defenderId).permaPower}`;
+    setTimeout(() => {
+      if (!combat) return;
+      rollButton.disabled = false;
+    }, 500);
   }
 
-  function renderButtons() {
-    const active = ENGINE.getActiveActor(state);
-    const demon = isDemon(active);
-    const hero = isHero(active);
-    const inWheel = hero && active.nodeId === "wheel";
-    const atHome = hero && active.nodeId === "home_1";
-    const enemyAtNode = hero
-      ? ENGINE.getActorsAtNode(state, active.nodeId).some((unit) => !isHero(unit) && unit.id !== active.id)
-      : false;
-    const monsters = Object.values(state.monsters);
-    const item = DATA.DOOMSDAY_ITEMS.VOID;
-    const reachable = active ? ENGINE.getReachableNodes(state, active.id) : [];
-
-    elements.move.disabled = state.gameOver || !active || (demon ? active.resource < 1 : reachable.length === 0);
-    elements.attack.disabled = state.gameOver || !active || (demon ? active.resource < 2 : !enemyAtNode);
-    elements.spin.disabled = state.gameOver || !inWheel;
-    elements.summon.disabled = state.gameOver || !demon || active.resource < 1;
-    elements.moveMonster.disabled = state.gameOver || !demon || active.resource < 1 || monsters.length === 0;
-    elements.buyDoomsday.disabled = state.gameOver || !hero || !atHome ||
-      active.gold < item.goldCost || state.doomsday.armed;
-    elements.useDoomsday.disabled = state.gameOver || !hero ||
-      !state.doomsday.armed || state.doomsday.ownerId !== active.id ||
-      active.resource < item.resourceCost;
-    elements.endTurn.disabled = Boolean(state.gameOver);
+  function finishTurn() {
+    if (!state || state.gameOver) return;
+    ENGINE.finishTurn(state);
+    pendingMove = false;
+    pendingAttack = false;
+    combatJustEnded = false;
+    finishButton.classList.remove("primary");
+    renderGame();
   }
 
-  function renderLog() {
-    elements.log.replaceChildren();
-    state.log.forEach((entry) => {
-      const li = document.createElement("li");
-      li.textContent = `R${entry.round} — ${entry.text}`;
-      elements.log.appendChild(li);
+  startButton.addEventListener("click", openMenu);
+  document.addEventListener("keydown", (event) => {
+    if (currentScreen === "title") {
+      event.preventDefault();
+      openMenu();
+      return;
+    }
+    if (currentScreen !== "menu") return;
+    if (event.key === "ArrowDown") {
+      menuIndex = (menuIndex + 1) % menuOptions.length;
+      updateMenuSelection();
+    } else if (event.key === "ArrowUp") {
+      menuIndex = (menuIndex - 1 + menuOptions.length) % menuOptions.length;
+      updateMenuSelection();
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      runMenuAction(menuOptions[menuIndex].dataset.action);
+    }
+  });
+
+  menuOptions.forEach((option, index) => {
+    option.addEventListener("mouseenter", () => {
+      menuIndex = index;
+      updateMenuSelection();
     });
-  }
-
-  function render() {
-    drawBoard();
-    renderInspector();
-    renderButtons();
-    renderLog();
-  }
-
-  function serializeState(value) {
-    return JSON.stringify(value, (_, item) =>
-      typeof item === "bigint" ? { __bigint: item.toString() } : item
-    );
-  }
-
-  function hydrateState(text) {
-    return JSON.parse(text, (_, item) =>
-      item && typeof item === "object" && typeof item.__bigint === "string"
-        ? BigInt(item.__bigint)
-        : item
-    );
-  }
-
-  canvas.addEventListener("click", (event) => {
-    if (state.gameOver) return;
-    const point = getCanvasPoint(event);
-    const node = findNodeAt(point);
-    if (!node) return;
-
-    if (pendingAction === "move") {
-      if (
-        elements.confirmMove.checked &&
-        !globalThis.confirm(`Confirm move to ${node.id}?`)
-      ) {
-        return;
-      }
-      dispatch({ type: "MOVE", nodeId: node.id });
-      boardHint.textContent = "Choose an action.";
-      return;
-    }
-    if (pendingAction === "attack") {
-      const target = findActorAtNode(node.id);
-      if (target) openCombatPreview(target);
-      return;
-    }
-    if (pendingAction === "summon") {
-      dispatch({
-        type: "SUMMON",
-        monsterId: elements.summonSelect.value,
-        nodeId: node.id
-      });
-      boardHint.textContent = "Choose an action.";
-      return;
-    }
-    if (pendingAction === "selectMonster") {
-      const monster = ENGINE.getActorsAtNode(state, node.id)
-        .find((unit) => unit.id.startsWith("MONSTER_"));
-      if (monster) {
-        selectedMonsterId = monster.id;
-        pendingAction = "moveMonsterDest";
-        boardHint.textContent = `MOVE ${monster.code}: choose a reachable node.`;
-        render();
-      }
-      return;
-    }
-    if (pendingAction === "moveMonsterDest") {
-      dispatch({ type: "MOVE_MONSTER", monsterId: selectedMonsterId, nodeId: node.id });
-      boardHint.textContent = "Choose an action.";
-    }
+    option.addEventListener("click", () => runMenuAction(option.dataset.action));
   });
 
-  elements.move.addEventListener("click", () => setPending("move", "MOVE: choose a highlighted node."));
-  elements.attack.addEventListener("click", () => setPending("attack", "ATTACK: choose an enemy at the active node."));
-  elements.spin.addEventListener("click", () => dispatch({ type: "SPIN_WHEEL" }));
-  elements.summon.addEventListener("click", () => setPending("summon", "SUMMON: choose a node."));
-  elements.moveMonster.addEventListener("click", () => setPending("selectMonster", "MOVE MONSTER: choose a monster token."));
-  elements.buyDoomsday.addEventListener("click", () => dispatch({ type: "BUY_DOOMSDAY", itemId: "VOID" }));
-  elements.useDoomsday.addEventListener("click", () => dispatch({ type: "USE_DOOMSDAY" }));
-  elements.endTurn.addEventListener("click", () => dispatch({ type: "END_TURN" }));
-  elements.reset.addEventListener("click", resetMatch);
-  elements.combatConfirm.addEventListener("click", () => {
-    if (pendingAttackTargetId) {
-      dispatch({ type: "ATTACK", targetId: pendingAttackTargetId });
-    }
+  document.querySelectorAll("[data-demon='dragon']").forEach((card) => {
+    card.addEventListener("click", beginHeroSelection);
   });
 
-  elements.save.addEventListener("click", () => {
-    localStorage.setItem("heroesVentureState", serializeState(state));
-    elements.eventBanner.textContent = "STATE SAVED LOCALLY";
-    elements.eventBanner.classList.add("show");
-    setTimeout(() => elements.eventBanner.classList.remove("show"), 1100);
-  });
-  elements.load.addEventListener("click", () => {
-    const saved = localStorage.getItem("heroesVentureState");
-    if (!saved) return;
-    state = hydrateState(saved);
-    pendingAction = null;
-    render();
-  });
-  elements.copyState.addEventListener("click", async () => {
-    const text = serializeState(state);
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      globalThis.prompt("Copy debug state:", text);
-    }
-  });
-  elements.pasteState.addEventListener("click", () => {
-    const text = globalThis.prompt("Paste debug state:");
-    if (!text) return;
-    try {
-      state = hydrateState(text);
-      pendingAction = null;
-      render();
-    } catch {
-      globalThis.alert("Invalid debug state.");
-    }
+  document.querySelectorAll("[data-back]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (button.dataset.back === "menu") openMenu();
+      if (button.dataset.back === "demon") showScreen("demon");
+    });
   });
 
-  globalThis.HV = Object.freeze({
-    get state() {
-      return state;
-    },
-    step(action, random) {
-      const result = ENGINE.step(state, action, random);
-      state = result.nextState;
-      drainEvents(result.events);
-      render();
-      scheduleCpuTurn();
-    },
-    reset: resetMatch,
-    createInitialState: ENGINE.createInitialState,
-    formatBig: ENGINE.formatBig,
-    computePowerScore: ENGINE.computePowerScore
+  moveButton.addEventListener("click", () => {
+    pendingMove = true;
+    pendingAttack = false;
+    renderGame();
   });
 
-  render();
+  attackButton.addEventListener("click", () => {
+    pendingAttack = true;
+    pendingMove = false;
+    renderGame();
+  });
+
+  finishButton.addEventListener("click", finishTurn);
+  rollButton.addEventListener("click", rollDice);
+
+  showScreen("title");
 })();
