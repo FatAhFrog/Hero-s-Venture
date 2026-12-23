@@ -23,13 +23,17 @@
   const actorName = document.getElementById("actor-name");
   const actorPower = document.getElementById("actor-power");
   const actorPerma = document.getElementById("actor-perma");
+  const actorGold = document.getElementById("actor-gold");
+  const actorMana = document.getElementById("actor-mana");
   const actorSpeed = document.getElementById("actor-speed");
   const actorMessage = document.getElementById("actor-message");
   const turnName = document.getElementById("turn-name");
   const turnCount = document.getElementById("turn-count");
   const moveButton = document.getElementById("move-button");
   const attackButton = document.getElementById("attack-button");
-  const summonButton = document.getElementById("summon-button");
+  const summonPanel = document.getElementById("summon-panel");
+  const summonBoard = document.getElementById("summon-board");
+  const summonOptions = document.getElementById("summon-options");
   const finishButton = document.getElementById("finish-button");
   const rollButton = document.getElementById("roll-button");
   const dice = document.getElementById("dice");
@@ -45,6 +49,7 @@
   const combatAttackerArt = document.getElementById("combat-attacker-art");
   const combatDefenderArt = document.getElementById("combat-defender-art");
   const toast = document.getElementById("toast");
+  const zoneLabel = document.getElementById("zone-label");
   const zoneTitle = document.getElementById("zone-title");
 
   let currentScreen = "title";
@@ -187,11 +192,16 @@
 
     board.style.gridTemplateRows = `repeat(${Math.max(...boardData.map((tile) => tile.row))}, 1fr)`;
     board.setAttribute("aria-label", `${active.board} board`);
-    zoneTitle.textContent = active.board === "void"
-      ? "THE VOID"
-      : active.board === "casino"
-        ? "THE CASINO"
-        : "PLEASURE DOME OF XEROS";
+    if (active.board === "void") {
+      zoneLabel.textContent = "FLOOR 2 · THE SHATTERED HALLS";
+      zoneTitle.textContent = "SHATTERED HALLS";
+    } else if (active.board === "dungeon") {
+      zoneLabel.textContent = "DEMON'S DOMAIN";
+      zoneTitle.textContent = "DUNGEONS OF SOLITARX";
+    } else {
+      zoneLabel.textContent = "ROOM 1 · THE FOREST";
+      zoneTitle.textContent = "PLEASURE DOME OF XEROS · FOREST";
+    }
     boardData.forEach((tile, index) => {
       const element = document.createElement("button");
       element.type = "button";
@@ -262,6 +272,8 @@
     actorName.textContent = active.name;
     actorPower.textContent = active.power;
     actorPerma.textContent = active.permaPower;
+    actorGold.textContent = active.gold ?? 0;
+    actorMana.textContent = active.mana ?? 0;
     actorSpeed.textContent = active.moveRemaining;
     turnName.textContent = active.name.toUpperCase();
     turnCount.textContent = `ROUND ${state.round}`;
@@ -271,8 +283,8 @@
     attackButton.disabled =
       state.gameOver || active.dormant || active.attacked || !getTargetFor(active);
     finishButton.disabled = Boolean(state.gameOver);
-    summonButton.hidden = active.id !== DATA.DEMON.id;
-    summonButton.disabled = Boolean(state.gameOver);
+    summonPanel.hidden = active.id !== DATA.DEMON.id;
+    renderSummonOptions();
 
     if (state.gameOver) {
       actorMessage.textContent =
@@ -294,6 +306,37 @@
           ? "Move one tile, attack once, or finish your turn."
           : "Movement spent. You may attack once.";
     }
+
+  }
+
+  function renderSummonOptions() {
+    summonOptions.replaceChildren();
+    const demon = state && state.demon;
+    if (!demon || demon.id !== DATA.DEMON.id) return;
+    Object.values(DATA.MONSTERS).forEach((monster) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `${monster.name.toUpperCase()} · ${monster.manaCost} MANA`;
+      button.disabled =
+        state.gameOver ||
+        demon.summonedThisTurn ||
+        demon.mana < monster.manaCost ||
+        !DATA.BOARDS[summonBoard.value]?.some((tile) => tile.monsterStart);
+      button.addEventListener("click", () => {
+        const summoned = ENGINE.summonMonster(
+          state,
+          monster.id,
+          summonBoard.value
+        );
+        if (!summoned) {
+          showToast("SUMMON FAILED · CHECK MANA AND BOARD.");
+          return;
+        }
+        showToast(`${summoned.name.toUpperCase()} SUMMONED.`);
+        renderGame();
+      });
+      summonOptions.appendChild(button);
+    });
   }
 
   function renderGame() {
@@ -447,15 +490,7 @@
   });
 
   finishButton.addEventListener("click", finishTurn);
-  summonButton.addEventListener("click", () => {
-    const monster = ENGINE.summonMonster(state, "goblin");
-    if (!monster) {
-      showToast("NO MONSTER START TILE IS AVAILABLE.");
-      return;
-    }
-    showToast(`${monster.name.toUpperCase()} SUMMONED.`);
-    renderGame();
-  });
+  summonBoard.addEventListener("change", renderSummonOptions);
   rollButton.addEventListener("click", rollDice);
 
   showScreen("title");

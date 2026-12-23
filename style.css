@@ -754,7 +754,7 @@ button {
   border-color: #6c70bd;
 }
 
-.forest-tile.casino {
+.forest-tile.dungeon {
   background: linear-gradient(145deg, #7d3f21, #3d241c);
   border-color: #c27b41;
 }
@@ -949,6 +949,37 @@ button {
 .dice-zone button:disabled {
   opacity: .38;
   cursor: not-allowed;
+}
+
+.summon-panel {
+  display: grid;
+  gap: 7px;
+  padding: 8px;
+  border: 1px solid #6c5940;
+  background: #15201f;
+}
+
+.summon-panel label {
+  color: #d4bd88;
+  font: 700 .62rem Arial, sans-serif;
+  letter-spacing: .08em;
+}
+
+.summon-panel select {
+  min-height: 34px;
+  border: 1px solid #867252;
+  background: #0d1817;
+  color: #f2e6c9;
+  font: 700 .64rem Arial, sans-serif;
+}
+
+.summon-options {
+  display: grid;
+  gap: 6px;
+}
+
+.summon-options button {
+  min-height: 34px;
 }
 
 .board-legend {

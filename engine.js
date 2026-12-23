@@ -33,9 +33,10 @@
       heroes[id] = cloneActor(template, { nodeId: "r1c1" });
     });
     const demon = cloneActor(DATA.DEMON, {
-      nodeId: "casino_r1c5",
-      board: "casino"
+      nodeId: "dungeon_r1c5",
+      board: "dungeon"
     });
+    demon.summonedThisTurn = false;
     return {
       round: 1,
       turnQueue: [...heroIds, DATA.DEMON.id],
@@ -85,7 +86,7 @@
 
   function getNeighborMap(board) {
     if (board === "void") return DATA.voidNeighbors;
-    if (board === "casino") return DATA.casinoNeighbors;
+    if (board === "dungeon") return DATA.dungeonNeighbors;
     return DATA.neighbors;
   }
 
@@ -103,12 +104,10 @@
     }
     if (actor.board === "pleasure" && nodeId === "r4c2") {
       enterVoid(state, actor);
-    } else if (actor.board === "pleasure" && nodeId === "r2c3") {
-      enterCasino(state, actor);
     } else if (actor.board === "void" && nodeId === "void_r3c4") {
-      enterCasino(state, actor);
-    } else if (actor.board === "casino" && nodeId === "casino_r1c1") {
-      exitCasino(state, actor);
+      enterDungeon(state, actor);
+    } else if (actor.board === "dungeon" && nodeId === "dungeon_r1c1") {
+      exitDungeon(state, actor);
     }
     state.board = actor.board;
     return true;
@@ -119,28 +118,28 @@
     enteringActor.nodeId = "void_r2c5";
     state.board = "void";
     wakeDormantMonsters(state, "void", enteringActor.nodeId);
-    state.log.unshift(`${enteringActor.name} entered the Void.`);
+    state.log.unshift(`${enteringActor.name} entered the Shattered Halls.`);
   }
 
-  function enterCasino(state, enteringActor) {
+  function enterDungeon(state, enteringActor) {
     enteringActor.returnBoard = enteringActor.board;
     enteringActor.returnNodeId = enteringActor.nodeId;
-    enteringActor.board = "casino";
-    enteringActor.nodeId = "casino_r3c3";
-    state.board = "casino";
-    wakeDormantMonsters(state, "casino", enteringActor.nodeId);
-    state.log.unshift(`${enteringActor.name} entered the Casino.`);
+    enteringActor.board = "dungeon";
+    enteringActor.nodeId = "dungeon_r3c3";
+    state.board = "dungeon";
+    wakeDormantMonsters(state, "dungeon", enteringActor.nodeId);
+    state.log.unshift(`${enteringActor.name} entered the Dungeons of Solitarx.`);
   }
 
-  function exitCasino(state, exitingActor) {
-    const returnBoard = exitingActor.returnBoard || "pleasure";
-    const returnNodeId = exitingActor.returnNodeId || "r2c3";
+  function exitDungeon(state, exitingActor) {
+    const returnBoard = exitingActor.returnBoard || "void";
+    const returnNodeId = exitingActor.returnNodeId || "void_r3c4";
     exitingActor.board = returnBoard;
     exitingActor.nodeId = returnNodeId;
     delete exitingActor.returnBoard;
     delete exitingActor.returnNodeId;
     state.board = returnBoard;
-    state.log.unshift(`${exitingActor.name} left the Casino.`);
+    state.log.unshift(`${exitingActor.name} left the Dungeons of Solitarx.`);
   }
 
   function findMonsterStart(board) {
@@ -148,14 +147,16 @@
     return tiles ? tiles.find((tile) => tile.monsterStart) : null;
   }
 
-  function summonMonster(state, monsterId, nodeId = null) {
+  function summonMonster(state, monsterId, board = state.demon.board, nodeId = null) {
     const template = DATA.MONSTERS[monsterId];
     if (!template || !state.demon.alive) return null;
-    const boardTiles = DATA.BOARDS[state.demon.board];
+    if (state.demon.summonedThisTurn) return null;
+    if (state.demon.mana < template.manaCost) return null;
+    const boardTiles = DATA.BOARDS[board];
     if (!boardTiles) return null;
     const start = nodeId
       ? boardTiles.find((tile) => tile.id === nodeId && tile.monsterStart)
-      : findMonsterStart(state.demon.board);
+      : findMonsterStart(board);
     if (!start) return null;
 
     const id = `MONSTER_${state.monsterCounter || 1}`;
@@ -163,10 +164,12 @@
     const monster = cloneMonster(template, {
       id,
       nodeId: start.id,
-      board: state.demon.board
+      board
     });
     state.monsters[id] = monster;
     state.turnQueue.push(id);
+    state.demon.mana -= template.manaCost;
+    state.demon.summonedThisTurn = true;
     state.log.unshift(`${state.demon.name} summoned ${monster.name}.`);
     return monster;
   }
@@ -184,23 +187,6 @@
         state.log.unshift(`${monster.name} awakened.`);
       }
     });
-  }
-
-  function spinWheel(state, actorId, random = Math.random) {
-    const actor = getActorById(state, actorId);
-    if (!actor || !actor.alive) return null;
-    const rewards = [
-      { type: "gold", amount: 2, label: "2 GOLD" },
-      { type: "gold", amount: 3, label: "3 GOLD" },
-      { type: "gold", amount: 4, label: "4 GOLD" },
-      { type: "power", amount: 1, label: "1 POWER" },
-      { type: "power", amount: 1, label: "1 POWER" },
-      { type: "permaPower", amount: 1, label: "1 PERMA POWER" }
-    ];
-    const reward = rewards[Math.min(rewards.length - 1, Math.floor(random() * rewards.length))];
-    actor[reward.type] += reward.amount;
-    state.log.unshift(`${actor.name} spun the Button and gained ${reward.label}.`);
-    return reward;
   }
 
   function markAttackUsed(state, actorId) {
@@ -297,6 +283,11 @@
       });
       state.demon.moveRemaining = state.demon.speed;
       state.demon.attacked = false;
+      state.demon.summonedThisTurn = false;
+      state.demon.mana = Math.min(
+        state.demon.manaMax,
+        state.demon.mana + state.demon.manaPerTurn
+      );
       Object.values(state.monsters).forEach((monster) => {
         if (monster.alive) {
           monster.moveRemaining = monster.dormant ? 0 : monster.speed;
@@ -314,11 +305,10 @@
     getReachableNodes,
     moveActor,
     enterVoid,
-    enterCasino,
-    exitCasino,
+    enterDungeon,
+    exitDungeon,
     summonMonster,
     wakeDormantMonsters,
-    spinWheel,
     markAttackUsed,
     createCombat,
     rollCombat,

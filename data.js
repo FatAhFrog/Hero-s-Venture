@@ -39,7 +39,10 @@
     role: "Demon",
     power: 300,
     permaPower: 10,
-    speed: 1
+    speed: 1,
+    mana: 20,
+    manaPerTurn: 5,
+    manaMax: 100
   };
 
   const MONSTERS = {
@@ -51,7 +54,8 @@
       power: 15,
       permaPower: 2,
       speed: 1,
-      dormant: false
+      dormant: false,
+      manaCost: 2
     },
     skeleton: {
       id: "skeleton",
@@ -61,7 +65,8 @@
       power: 30,
       permaPower: 3,
       speed: 1,
-      dormant: true
+      dormant: true,
+      manaCost: 5
     }
   };
 
@@ -73,7 +78,7 @@
     { id: "r1c5", row: 1, col: 5, label: "DEMON SPAWN", kind: "danger", nodeId: "demon_spawn" },
     { id: "r2c1", row: 2, col: 1, label: "FOREST", kind: "forest" },
     { id: "r2c2", row: 2, col: 2, label: "FOREST", kind: "forest" },
-    { id: "r2c3", row: 2, col: 3, label: "CASINO", kind: "special", nodeId: "casino_entrance" },
+    { id: "r2c3", row: 2, col: 3, label: "FOREST", kind: "forest" },
     { id: "r2c4", row: 2, col: 4, label: "FOREST", kind: "forest" },
     { id: "r2c5", row: 2, col: 5, label: "MONSTER START 1", kind: "danger", monsterStart: true },
     { id: "r3c1", row: 3, col: 1, label: "FOREST", kind: "forest" },
@@ -91,7 +96,7 @@
   const VOID_BOARD = [
     { id: "void_r1c1", row: 1, col: 1, label: "", kind: "void" },
     { id: "void_r1c2", row: 1, col: 2, label: "", kind: "void" },
-    { id: "void_r1c3", row: 1, col: 3, label: "FOR FIGHTS: MY ROLLER", kind: "special" },
+    { id: "void_r1c3", row: 1, col: 3, label: "", kind: "void" },
     { id: "void_r1c4", row: 1, col: 4, label: "", kind: "void" },
     { id: "void_r1c5", row: 1, col: 5, label: "", kind: "void" },
     { id: "void_r2c1", row: 2, col: 1, label: "", kind: "void" },
@@ -100,28 +105,28 @@
     { id: "void_r2c4", row: 2, col: 4, label: "", kind: "void" },
     { id: "void_r2c5", row: 2, col: 5, label: "START 2", kind: "special", nodeId: "void_start" },
     { id: "void_r3c1", row: 3, col: 1, label: "MONSTER START 2", kind: "danger", monsterStart: true },
-    { id: "void_r3c2", row: 3, col: 2, label: "THE WHEEL", kind: "special", nodeId: "wheel" },
+    { id: "void_r3c2", row: 3, col: 2, label: "", kind: "void" },
     { id: "void_r3c3", row: 3, col: 3, label: "", kind: "void" },
-    { id: "void_r3c4", row: 3, col: 4, label: "CASINO", kind: "special", nodeId: "casino_entrance" },
+    { id: "void_r3c4", row: 3, col: 4, label: "DUNGEONS OF SOLITARX", kind: "special", nodeId: "dungeon_entrance" },
     { id: "void_r3c5", row: 3, col: 5, label: "", kind: "void" }
   ];
 
-  const CASINO_BOARD = [
-    { id: "casino_r1c1", row: 1, col: 1, label: "EXIT/ENTER", kind: "special", nodeId: "casino_exit" },
-    { id: "casino_r1c2", row: 1, col: 2, label: "", kind: "casino" },
-    { id: "casino_r1c3", row: 1, col: 3, label: "FOR FIGHTS: MY ROLLER", kind: "special" },
-    { id: "casino_r1c4", row: 1, col: 4, label: "", kind: "casino" },
-    { id: "casino_r1c5", row: 1, col: 5, label: "DEMON SPAWN", kind: "danger", nodeId: "demon_spawn" },
-    { id: "casino_r2c1", row: 2, col: 1, label: "", kind: "casino" },
-    { id: "casino_r2c2", row: 2, col: 2, label: "", kind: "casino" },
-    { id: "casino_r2c3", row: 2, col: 3, label: "", kind: "casino" },
-    { id: "casino_r2c4", row: 2, col: 4, label: "", kind: "casino" },
-    { id: "casino_r2c5", row: 2, col: 5, label: "", kind: "casino" },
-    { id: "casino_r3c1", row: 3, col: 1, label: "MONSTER START 3", kind: "danger", monsterStart: true },
-    { id: "casino_r3c2", row: 3, col: 2, label: "", kind: "casino" },
-    { id: "casino_r3c3", row: 3, col: 3, label: "START 3", kind: "special", nodeId: "casino_start" },
-    { id: "casino_r3c4", row: 3, col: 4, label: "CASINO", kind: "special", nodeId: "casino" },
-    { id: "casino_r3c5", row: 3, col: 5, label: "", kind: "casino" }
+  const DUNGEON_BOARD = [
+    { id: "dungeon_r1c1", row: 1, col: 1, label: "EXIT/ENTER", kind: "special", nodeId: "dungeon_exit" },
+    { id: "dungeon_r1c2", row: 1, col: 2, label: "", kind: "dungeon" },
+    { id: "dungeon_r1c3", row: 1, col: 3, label: "", kind: "dungeon" },
+    { id: "dungeon_r1c4", row: 1, col: 4, label: "", kind: "dungeon" },
+    { id: "dungeon_r1c5", row: 1, col: 5, label: "DEMON SPAWN", kind: "danger", nodeId: "demon_spawn" },
+    { id: "dungeon_r2c1", row: 2, col: 1, label: "", kind: "dungeon" },
+    { id: "dungeon_r2c2", row: 2, col: 2, label: "", kind: "dungeon" },
+    { id: "dungeon_r2c3", row: 2, col: 3, label: "", kind: "dungeon" },
+    { id: "dungeon_r2c4", row: 2, col: 4, label: "", kind: "dungeon" },
+    { id: "dungeon_r2c5", row: 2, col: 5, label: "", kind: "dungeon" },
+    { id: "dungeon_r3c1", row: 3, col: 1, label: "MONSTER START 3", kind: "danger", monsterStart: true },
+    { id: "dungeon_r3c2", row: 3, col: 2, label: "", kind: "dungeon" },
+    { id: "dungeon_r3c3", row: 3, col: 3, label: "START 3", kind: "special", nodeId: "dungeon_start" },
+    { id: "dungeon_r3c4", row: 3, col: 4, label: "DUNGEONS OF SOLITARX", kind: "special", nodeId: "dungeon" },
+    { id: "dungeon_r3c5", row: 3, col: 5, label: "", kind: "dungeon" }
   ];
 
   const neighbors = {};
@@ -142,9 +147,9 @@
       .map((candidate) => candidate.id);
   });
 
-  const casinoNeighbors = {};
-  CASINO_BOARD.forEach((tile) => {
-    casinoNeighbors[tile.id] = CASINO_BOARD
+  const dungeonNeighbors = {};
+  DUNGEON_BOARD.forEach((tile) => {
+    dungeonNeighbors[tile.id] = DUNGEON_BOARD
       .filter((candidate) =>
         Math.abs(candidate.row - tile.row) + Math.abs(candidate.col - tile.col) === 1
       )
@@ -157,14 +162,14 @@
     MONSTERS,
     BOARD,
     VOID_BOARD,
-    CASINO_BOARD,
+    DUNGEON_BOARD,
     neighbors,
     voidNeighbors,
-    casinoNeighbors,
+    dungeonNeighbors,
     BOARDS: {
       pleasure: BOARD,
       void: VOID_BOARD,
-      casino: CASINO_BOARD
+      dungeon: DUNGEON_BOARD
     }
   });
 })();

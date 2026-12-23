@@ -125,7 +125,7 @@
     <section id="game-screen" class="screen game-screen" aria-labelledby="zone-title">
       <header class="game-header">
         <div>
-          <p>ZONE 1 · THE FOREST</p>
+          <p id="zone-label">ROOM 1 · THE FOREST</p>
           <h2 id="zone-title">PLEASURE DOME OF XEROS</h2>
         </div>
         <div class="turn-readout">
@@ -145,27 +145,25 @@
             <div><span>POWER</span><strong id="actor-power">—</strong></div>
             <div><span>PERMA POWER</span><strong id="actor-perma">—</strong></div>
             <div><span>GOLD</span><strong id="actor-gold">—</strong></div>
+            <div><span>MANA</span><strong id="actor-mana">—</strong></div>
             <div><span>SPEED</span><strong id="actor-speed">—</strong></div>
           </div>
           <p id="actor-message" class="actor-message">Choose an action.</p>
           <div class="game-actions">
             <button id="move-button" type="button">MOVE 1 TILE</button>
             <button id="attack-button" type="button">ATTACK</button>
-            <button id="summon-button" type="button" hidden>SUMMON GOBLIN</button>
+            <div id="summon-panel" class="summon-panel" hidden>
+              <label for="summon-board">SUMMON BOARD</label>
+              <select id="summon-board">
+                <option value="pleasure">FOREST</option>
+                <option value="void">SHATTERED HALLS</option>
+                <option value="dungeon">DUNGEONS OF SOLITARX</option>
+              </select>
+              <div id="summon-options" class="summon-options"></div>
+            </div>
             <button id="finish-button" class="primary" type="button">FINISH TURN</button>
           </div>
         </aside>
-      </div>
-      <div id="wheel-modal" class="wheel-modal" hidden>
-        <div class="wheel-panel" role="status" aria-live="polite">
-          <p>THE BUTTON</p>
-          <div id="wheel-disc" class="wheel-disc">
-            <span>GOLD</span>
-            <span>POWER</span>
-            <span>PERMA</span>
-          </div>
-          <strong id="wheel-outcome">THE BUTTON IS SPINNING...</strong>
-        </div>
       </div>
       <div class="board-legend">
         <span><i class="legend-home"></i>GROUP HOME</span>
