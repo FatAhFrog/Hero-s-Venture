@@ -45,6 +45,7 @@
   const combatAttackerArt = document.getElementById("combat-attacker-art");
   const combatDefenderArt = document.getElementById("combat-defender-art");
   const toast = document.getElementById("toast");
+  const village = document.querySelector(".village");
   const wheelModal = document.getElementById("wheel-modal");
   const wheelDisc = document.getElementById("wheel-disc");
   const wheelOutcome = document.getElementById("wheel-outcome");
@@ -398,6 +399,7 @@
   }
 
   titleScreen.addEventListener("pointerdown", openMenu);
+  setInterval(() => village.classList.toggle("lights-off"), 45000);
   document.addEventListener("keydown", (event) => {
     if (currentScreen === "title") {
       event.preventDefault();

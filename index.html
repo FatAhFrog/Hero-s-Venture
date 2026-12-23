@@ -10,36 +10,7 @@
   <main id="app" aria-live="polite">
     <section id="title-screen" class="screen title-screen active" tabindex="-1">
       <div class="sunset scene" aria-hidden="true">
-        <svg class="title-vector" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <linearGradient id="title-sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#7786a0"/>
-              <stop offset=".45" stop-color="#d4937f"/>
-              <stop offset=".72" stop-color="#ef9a62"/>
-              <stop offset="1" stop-color="#3e2f38"/>
-            </linearGradient>
-            <radialGradient id="title-sun" cx=".5" cy=".5" r=".5">
-              <stop offset="0" stop-color="#fff8bd"/>
-              <stop offset=".48" stop-color="#ffc96e"/>
-              <stop offset="1" stop-color="#f47a43"/>
-            </radialGradient>
-            <linearGradient id="title-ground" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#273637"/>
-              <stop offset="1" stop-color="#10191d"/>
-            </linearGradient>
-          </defs>
-          <rect width="1600" height="900" fill="url(#title-sky)"/>
-          <circle cx="1100" cy="335" r="118" fill="url(#title-sun)" opacity=".93"/>
-          <path d="M0 510 L95 474 L165 405 L250 470 L325 352 L425 455 L520 315 L645 465 L735 370 L835 470 L935 330 L1075 490 L1175 405 L1275 500 L1400 380 L1600 500 L1600 900 L0 900 Z" fill="#7d6a64" opacity=".58"/>
-          <path d="M0 545 L120 500 L220 422 L340 535 L465 405 L585 505 L705 390 L825 530 L965 420 L1100 535 L1235 445 L1370 548 L1490 460 L1600 535 L1600 900 L0 900 Z" fill="#4b5152" opacity=".82"/>
-          <path d="M0 625 L150 565 L300 590 L430 500 L545 570 L665 490 L800 590 L945 520 L1070 610 L1215 515 L1360 610 L1490 545 L1600 580 L1600 900 L0 900 Z" fill="#26383a"/>
-          <path d="M0 682 L185 625 L350 680 L505 575 L650 675 L805 615 L960 700 L1125 575 L1285 675 L1450 605 L1600 655 L1600 900 L0 900 Z" fill="url(#title-ground)"/>
-          <path d="M0 760 L250 685 L430 745 L620 665 L800 725 L1020 640 L1220 750 L1420 680 L1600 735 L1600 900 L0 900 Z" fill="#152225"/>
-          <g fill="#10191d" opacity=".78">
-            <path d="M0 745 L85 695 L120 720 L170 650 L220 735 L265 690 L320 760 L0 825 Z"/>
-            <path d="M1250 720 L1320 650 L1380 705 L1450 625 L1515 710 L1600 655 L1600 900 L1160 900 Z"/>
-          </g>
-        </svg>
+        <img class="title-image" src="My_Mountain.png" alt="">
       </div>
       <div class="title-lockup">
         <p class="studio">D.O.M.E. STUDIOS PRESENTS</p>
@@ -51,15 +22,18 @@
 
     <section id="menu-screen" class="screen menu-screen" aria-labelledby="menu-title">
       <div class="village scene" aria-hidden="true">
-        <div class="sun fixed-sun"></div>
-        <div class="mountains mountain-back"></div>
-        <div class="mountains mountain-front"></div>
-        <div class="town">
-          <div class="house house-a"><i></i><b></b></div>
-          <div class="house house-b"><i></i><b></b></div>
-          <div class="house house-c"><i></i><b></b></div>
-          <div class="house house-d"><i></i><b></b></div>
-          <div class="house house-e"><i></i><b></b></div>
+        <div class="village-effects">
+          <span class="village-light light-a"></span>
+          <span class="village-light light-b"></span>
+          <span class="village-light light-c"></span>
+          <span class="village-light light-d"></span>
+          <span class="village-light light-e"></span>
+          <span class="village-light light-f"></span>
+          <span class="chimney-smoke smoke-a"></span>
+          <span class="chimney-smoke smoke-b"></span>
+          <span class="chimney-smoke smoke-c"></span>
+          <span class="chimney-smoke smoke-d"></span>
+          <div class="boat"><i></i></div>
         </div>
       </div>
       <header class="menu-title">
