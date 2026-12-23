@@ -12,7 +12,8 @@
       moveRemaining: template.speed,
       attacked: false,
       alive: true,
-      dormant: Boolean(template.dormant)
+      dormant: Boolean(template.dormant),
+      downUntilRound: 0
     };
   }
 
@@ -45,6 +46,7 @@
       demon,
       monsters: {},
       board: "pleasure",
+      buttonOutcome: null,
       log: ["The party entered the Pleasure Dome of Xeros."],
       gameOver: null
     };
@@ -90,9 +92,10 @@
     return DATA.neighbors;
   }
 
-  function moveActor(state, actorId, nodeId) {
+  function moveActor(state, actorId, nodeId, random = Math.random) {
     const actor = getActorById(state, actorId);
     if (!actor || !actor.alive) return false;
+    state.buttonOutcome = null;
     if (actor.moveRemaining < 1) return false;
     const neighborMap = getNeighborMap(actor.board);
     if (!(neighborMap[actor.nodeId] || []).includes(nodeId)) return false;
@@ -102,12 +105,19 @@
     if (state.heroes[actor.id]) {
       wakeDormantMonsters(state, actor.board, nodeId);
     }
-    if (actor.board === "pleasure" && nodeId === "r4c2") {
+    if (state.heroes[actor.id] && actor.board === "pleasure" && nodeId === "r4c2") {
       enterVoid(state, actor);
-    } else if (actor.board === "void" && nodeId === "void_r3c4") {
+    } else if (state.heroes[actor.id] && actor.board === "void" && nodeId === "void_r3c4") {
       enterDungeon(state, actor);
-    } else if (actor.board === "dungeon" && nodeId === "dungeon_r1c1") {
+    } else if (state.heroes[actor.id] && actor.board === "dungeon" && nodeId === "dungeon_r1c1") {
       exitDungeon(state, actor);
+    }
+    if (
+      actor.board === "pleasure" && nodeId === "r2c3" ||
+      actor.board === "void" && nodeId === "void_r2c3" ||
+      actor.board === "dungeon" && nodeId === "dungeon_r2c3"
+    ) {
+      spinButton(state, actor.id, random);
     }
     state.board = actor.board;
     return true;
@@ -147,6 +157,20 @@
     return tiles ? tiles.find((tile) => tile.monsterStart) : null;
   }
 
+  function createMonster(state, template, board, nodeId) {
+    const id = `MONSTER_${state.monsterCounter || 1}`;
+    state.monsterCounter = (state.monsterCounter || 1) + 1;
+    const monster = cloneMonster(template, {
+      id,
+      nodeId,
+      board
+    });
+    state.monsters[id] = monster;
+    state.turnQueue.push(id);
+    state.log.unshift(`${monster.name} appeared.`);
+    return monster;
+  }
+
   function summonMonster(state, monsterId, board = state.demon.board, nodeId = null) {
     const template = DATA.MONSTERS[monsterId];
     if (!template || !state.demon.alive) return null;
@@ -159,19 +183,67 @@
       : findMonsterStart(board);
     if (!start) return null;
 
-    const id = `MONSTER_${state.monsterCounter || 1}`;
-    state.monsterCounter = (state.monsterCounter || 1) + 1;
-    const monster = cloneMonster(template, {
-      id,
-      nodeId: start.id,
-      board
-    });
-    state.monsters[id] = monster;
-    state.turnQueue.push(id);
+    const monster = createMonster(state, template, board, start.id);
     state.demon.mana -= template.manaCost;
     state.demon.summonedThisTurn = true;
     state.log.unshift(`${state.demon.name} summoned ${monster.name}.`);
     return monster;
+  }
+
+  function spawnMonsterAt(state, monsterId, board, nodeId) {
+    const template = DATA.BUTTON_MONSTERS[monsterId];
+    if (!template || !DATA.BOARDS[board]?.some((tile) => tile.id === nodeId)) {
+      return null;
+    }
+    return createMonster(state, template, board, nodeId);
+  }
+
+  function pickWeighted(outcomes, random) {
+    const total = outcomes.reduce((sum, outcome) => sum + outcome.weight, 0);
+    let roll = Math.min(total - 1, Math.floor(random() * total));
+    for (const outcome of outcomes) {
+      if (roll < outcome.weight) return outcome;
+      roll -= outcome.weight;
+    }
+    return outcomes[outcomes.length - 1];
+  }
+
+  function spinButton(state, actorId, random = Math.random) {
+    const actor = getActorById(state, actorId);
+    if (!actor || !actor.alive || actor.id.startsWith("MONSTER_")) return null;
+    const outcomes = actor.board === "void"
+      ? DATA.SHATTERED_HALLS_BUTTON_OUTCOMES
+      : DATA.BUTTON_BOONS;
+    const outcome = pickWeighted(outcomes, random);
+
+    if (outcome.type === "strongMonster") {
+      spawnMonsterAt(state, "void_horror", actor.board, actor.nodeId);
+    } else if (outcome.type === "death" && state.heroes[actor.id]) {
+      actor.alive = false;
+      actor.power = 0;
+      actor.downUntilRound = state.round + 3;
+      if (!Object.values(state.heroes).some((hero) => hero.alive)) {
+        state.gameOver = "DEMON";
+      }
+    } else {
+      actor[outcome.type] += outcome.amount;
+    }
+
+    state.buttonOutcome = {
+      message: `THE BUTTON: ${outcome.label}`
+    };
+    state.log.unshift(`${actor.name} spun The Button: ${outcome.label}.`);
+    return outcome;
+  }
+
+  function buyShopItem(state, actorId, itemId) {
+    const actor = getActorById(state, actorId);
+    const item = DATA.SHOP_ITEMS[itemId];
+    if (!actor || !actor.alive || !item || actor.gold < item.cost) return null;
+    actor.gold -= item.cost;
+    actor[item.effect] += item.amount;
+    state.log.unshift(`${actor.name} bought ${item.name}.`);
+    return item;
   }
 
   function wakeDormantMonsters(state, board, nodeId) {
@@ -279,6 +351,15 @@
         if (hero.alive) {
           hero.moveRemaining = hero.speed;
           hero.attacked = false;
+        } else if (
+          hero.downUntilRound > 0 &&
+          state.round >= hero.downUntilRound
+        ) {
+          hero.alive = true;
+          hero.power = Math.max(1, hero.permaPower);
+          hero.moveRemaining = hero.speed;
+          hero.attacked = false;
+          hero.downUntilRound = 0;
         }
       });
       state.demon.moveRemaining = state.demon.speed;
@@ -308,6 +389,9 @@
     enterDungeon,
     exitDungeon,
     summonMonster,
+    spawnMonsterAt,
+    spinButton,
+    buyShopItem,
     wakeDormantMonsters,
     markAttackUsed,
     createCombat,

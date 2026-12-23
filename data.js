@@ -70,15 +70,61 @@
     }
   };
 
+  const BUTTON_MONSTERS = {
+    void_horror: {
+      id: "void_horror",
+      name: "Void Horror",
+      title: "THE VOID HORROR",
+      role: "Monster",
+      power: 100,
+      permaPower: 10,
+      speed: 1,
+      dormant: false
+    }
+  };
+
+  const BUTTON_BOONS = [
+    { type: "gold", amount: 2, weight: 35, label: "2 GOLD" },
+    { type: "gold", amount: 5, weight: 25, label: "5 GOLD" },
+    { type: "power", amount: 2, weight: 25, label: "2 POWER" },
+    { type: "permaPower", amount: 1, weight: 15, label: "1 PERMA POWER" }
+  ];
+
+  const SHATTERED_HALLS_BUTTON_OUTCOMES = [
+    { type: "gold", amount: 100, weight: 10, label: "100 GOLD" },
+    { type: "gold", amount: 10, weight: 20, label: "10 GOLD" },
+    { type: "power", amount: 10, weight: 20, label: "10 POWER" },
+    { type: "permaPower", amount: 2, weight: 10, label: "2 PERMA POWER" },
+    { type: "strongMonster", weight: 25, label: "A VOID HORROR APPEARS" },
+    { type: "death", weight: 15, label: "THE BUTTON CLAIMS YOU" }
+  ];
+
+  const SHOP_ITEMS = {
+    tonic: {
+      id: "tonic",
+      name: "HEALTH TONIC",
+      cost: 10,
+      effect: "power",
+      amount: 20
+    },
+    training: {
+      id: "training",
+      name: "PERMA POWER TRAINING",
+      cost: 15,
+      effect: "permaPower",
+      amount: 1
+    }
+  };
+
   const BOARD = [
     { id: "r1c1", row: 1, col: 1, label: "GROUP HOME", kind: "home", nodeId: "home" },
     { id: "r1c2", row: 1, col: 2, label: "FOREST", kind: "forest" },
-    { id: "r1c3", row: 1, col: 3, label: "FOREST", kind: "forest" },
+    { id: "r1c3", row: 1, col: 3, label: "SHOP", kind: "shop", shop: true },
     { id: "r1c4", row: 1, col: 4, label: "FOREST", kind: "forest" },
-    { id: "r1c5", row: 1, col: 5, label: "DEMON SPAWN", kind: "danger", nodeId: "demon_spawn" },
+    { id: "r1c5", row: 1, col: 5, label: "FOREST", kind: "forest" },
     { id: "r2c1", row: 2, col: 1, label: "FOREST", kind: "forest" },
     { id: "r2c2", row: 2, col: 2, label: "FOREST", kind: "forest" },
-    { id: "r2c3", row: 2, col: 3, label: "FOREST", kind: "forest" },
+    { id: "r2c3", row: 2, col: 3, label: "THE BUTTON", kind: "button", button: true },
     { id: "r2c4", row: 2, col: 4, label: "FOREST", kind: "forest" },
     { id: "r2c5", row: 2, col: 5, label: "MONSTER START 1", kind: "danger", monsterStart: true },
     { id: "r3c1", row: 3, col: 1, label: "FOREST", kind: "forest" },
@@ -96,12 +142,12 @@
   const VOID_BOARD = [
     { id: "void_r1c1", row: 1, col: 1, label: "", kind: "void" },
     { id: "void_r1c2", row: 1, col: 2, label: "", kind: "void" },
-    { id: "void_r1c3", row: 1, col: 3, label: "", kind: "void" },
+    { id: "void_r1c3", row: 1, col: 3, label: "SHOP", kind: "shop", shop: true },
     { id: "void_r1c4", row: 1, col: 4, label: "", kind: "void" },
     { id: "void_r1c5", row: 1, col: 5, label: "", kind: "void" },
     { id: "void_r2c1", row: 2, col: 1, label: "", kind: "void" },
     { id: "void_r2c2", row: 2, col: 2, label: "", kind: "void" },
-    { id: "void_r2c3", row: 2, col: 3, label: "", kind: "void" },
+    { id: "void_r2c3", row: 2, col: 3, label: "THE BUTTON", kind: "button", button: true },
     { id: "void_r2c4", row: 2, col: 4, label: "", kind: "void" },
     { id: "void_r2c5", row: 2, col: 5, label: "START 2", kind: "special", nodeId: "void_start" },
     { id: "void_r3c1", row: 3, col: 1, label: "MONSTER START 2", kind: "danger", monsterStart: true },
@@ -114,12 +160,12 @@
   const DUNGEON_BOARD = [
     { id: "dungeon_r1c1", row: 1, col: 1, label: "EXIT/ENTER", kind: "special", nodeId: "dungeon_exit" },
     { id: "dungeon_r1c2", row: 1, col: 2, label: "", kind: "dungeon" },
-    { id: "dungeon_r1c3", row: 1, col: 3, label: "", kind: "dungeon" },
+    { id: "dungeon_r1c3", row: 1, col: 3, label: "SHOP", kind: "shop", shop: true },
     { id: "dungeon_r1c4", row: 1, col: 4, label: "", kind: "dungeon" },
     { id: "dungeon_r1c5", row: 1, col: 5, label: "DEMON SPAWN", kind: "danger", nodeId: "demon_spawn" },
     { id: "dungeon_r2c1", row: 2, col: 1, label: "", kind: "dungeon" },
     { id: "dungeon_r2c2", row: 2, col: 2, label: "", kind: "dungeon" },
-    { id: "dungeon_r2c3", row: 2, col: 3, label: "", kind: "dungeon" },
+    { id: "dungeon_r2c3", row: 2, col: 3, label: "THE BUTTON", kind: "button", button: true },
     { id: "dungeon_r2c4", row: 2, col: 4, label: "", kind: "dungeon" },
     { id: "dungeon_r2c5", row: 2, col: 5, label: "", kind: "dungeon" },
     { id: "dungeon_r3c1", row: 3, col: 1, label: "MONSTER START 3", kind: "danger", monsterStart: true },
@@ -160,6 +206,10 @@
     HEROES,
     DEMON,
     MONSTERS,
+    BUTTON_MONSTERS,
+    BUTTON_BOONS,
+    SHATTERED_HALLS_BUTTON_OUTCOMES,
+    SHOP_ITEMS,
     BOARD,
     VOID_BOARD,
     DUNGEON_BOARD,

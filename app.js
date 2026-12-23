@@ -51,6 +51,9 @@
   const toast = document.getElementById("toast");
   const zoneLabel = document.getElementById("zone-label");
   const zoneTitle = document.getElementById("zone-title");
+  const shopModal = document.getElementById("shop-modal");
+  const shopItems = document.getElementById("shop-items");
+  const shopClose = document.getElementById("shop-close");
 
   let currentScreen = "title";
   let menuIndex = 0;
@@ -243,12 +246,18 @@
     if (!active || state.gameOver) return;
     if (pendingMove) {
       if (ENGINE.moveActor(state, active.id, nodeId)) {
+        const buttonOutcome = state.buttonOutcome;
+        state.buttonOutcome = null;
         pendingMove = false;
         actorMessage.textContent = `${active.name} moved. You may attack once.`;
         renderGame();
+        if (buttonOutcome) showToast(buttonOutcome.message);
+        const tile = DATA.BOARDS[active.board]?.find((entry) => entry.id === nodeId);
+        if (tile?.shop) openShop(active.id);
       } else {
         showToast("THAT TILE IS NOT REACHABLE.");
       }
+
       return;
     }
     if (pendingAttack) {
@@ -259,11 +268,47 @@
         showToast("CHOOSE THE ENEMY TILE.");
       }
     }
+
+    function openShop(actorId) {
+      shopItems.replaceChildren();
+      const actor = ENGINE.getActorById(state, actorId);
+      Object.values(DATA.SHOP_ITEMS).forEach((item) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent =
+          `${item.name} · ${item.cost} GOLD`;
+        button.disabled = !actor || actor.gold < item.cost;
+        button.addEventListener("click", () => {
+          const purchased = ENGINE.buyShopItem(state, actorId, item.id);
+          if (!purchased) {
+            showToast("NOT ENOUGH GOLD.");
+            return;
+          }
+          showToast(`${purchased.name} PURCHASED.`);
+          renderGame();
+          openShop(actorId);
+        });
+        shopItems.appendChild(button);
+      });
+      shopModal.hidden = false;
+    }
   }
 
   function renderActorPanel() {
     const active = getActiveActor();
-    if (!active) return;
+    if (!active) {
+      if (state?.gameOver) {
+        actorMessage.textContent =
+          state.gameOver === "HEROES"
+            ? "THE DEMON HAS FALLEN."
+            : "THE PARTY HAS FALLEN.";
+        moveButton.disabled = true;
+        attackButton.disabled = true;
+        finishButton.disabled = true;
+        summonPanel.hidden = true;
+      }
+      return;
+    }
     actorPortrait.classList.toggle("demon", active.id === DATA.DEMON.id);
     actorPortrait.classList.toggle("monster", active.id.startsWith("MONSTER_"));
     actorRole.textContent =
@@ -491,6 +536,9 @@
 
   finishButton.addEventListener("click", finishTurn);
   summonBoard.addEventListener("change", renderSummonOptions);
+  shopClose.addEventListener("click", () => {
+    shopModal.hidden = true;
+  });
   rollButton.addEventListener("click", rollDice);
 
   showScreen("title");

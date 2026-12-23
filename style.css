@@ -14,8 +14,8 @@
 
 html, body {
   width: 100%;
-  height: 100%;
-  overflow: hidden;
+  min-height: 100%;
+  overflow-y: auto;
   margin: 0;
   background: #05090c;
   color: var(--cream);
@@ -31,12 +31,12 @@ button {
 }
 
 .screen {
-  position: fixed;
-  inset: 0;
+  position: relative;
   display: none;
   width: 100%;
-  height: 100%;
-  overflow: hidden;
+  min-height: 100vh;
+  height: auto;
+  overflow-y: auto;
   background: #0b1116;
 }
 
@@ -749,6 +749,20 @@ button {
   border-color: #95ae78;
 }
 
+.forest-tile.button {
+  background:
+    radial-gradient(circle, #f2d77a 0 17%, #8f5533 18% 30%, #351d24 31% 45%, #b86a3b 46% 58%, #2a1721 59%);
+  border-color: #e7bc57;
+  box-shadow:
+    inset 0 0 18px rgba(31, 10, 17, .7),
+    0 0 16px rgba(229, 169, 70, .32);
+}
+
+.forest-tile.shop {
+  background: linear-gradient(145deg, #8a6b3c, #4d3827);
+  border-color: #d3ad64;
+}
+
 .forest-tile.void {
   background: linear-gradient(145deg, #202342, #111426);
   border-color: #6c70bd;
@@ -959,6 +973,11 @@ button {
   background: #15201f;
 }
 
+.summon-panel[hidden],
+.shop-modal[hidden] {
+  display: none !important;
+}
+
 .summon-panel label {
   color: #d4bd88;
   font: 700 .62rem Arial, sans-serif;
@@ -980,6 +999,56 @@ button {
 
 .summon-options button {
   min-height: 34px;
+}
+
+.shop-modal {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3, 8, 10, .78);
+}
+
+.shop-panel {
+  width: min(430px, 100%);
+  padding: 22px;
+  border: 2px solid #cba45d;
+  background: #18241f;
+  box-shadow: 0 16px 60px #000;
+}
+
+.shop-panel p,
+.shop-panel h3 {
+  margin: 0 0 14px;
+  text-align: center;
+}
+
+.shop-panel p {
+  color: #d8b05f;
+  font: 800 .68rem Arial, sans-serif;
+  letter-spacing: .14em;
+}
+
+.shop-items {
+  display: grid;
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.shop-items button,
+.shop-panel > button {
+  min-height: 42px;
+  border: 1px solid #9a8a67;
+  background: #1d2b29;
+  color: #f2e6c9;
+  font: 800 .68rem Arial, sans-serif;
+  letter-spacing: .08em;
+}
+
+.shop-items button:disabled {
+  opacity: .38;
 }
 
 .board-legend {
